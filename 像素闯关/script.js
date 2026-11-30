@@ -173,6 +173,10 @@
         return v < min ? min : (v > max ? max : v);
     }
 
+    function sfx(name) {
+        if (window.GameAudio) window.GameAudio.sfx(name);
+    }
+
     function fillRoundRect(x, y, w, h, r) {
         ctx.beginPath();
         if (typeof ctx.roundRect === 'function') {
@@ -327,6 +331,7 @@
         if (keys.jump && !prevJump && player.onGround) {
             player.vy = JUMP_VY;
             player.onGround = false;
+            sfx('jump');
         }
         prevJump = keys.jump;
 
@@ -355,6 +360,7 @@
 
     function fireProjectile() {
         skillCd = 0.7;
+        sfx('shoot');
         const dir = player.face;
         projectiles.push({
             x: player.x + player.w / 2 + dir * 20,
@@ -420,6 +426,7 @@
         level.grid[r][c] = 'X';
         state.coins += 1;
         state.score += 10;
+        sfx('coin');
         addPopup(c * TS + TS / 2, r * TS, '+10', '#e0a000');
         updateHUD();
     }
@@ -480,6 +487,7 @@
                     e.dead = true;
                     player.vy = -520;
                     state.score += 100;
+                    sfx('stomp');
                     addPopup(e.x + e.w / 2, e.y, '+100', '#ff6b9d');
                     updateHUD();
                 } else {
@@ -525,6 +533,7 @@
             level.grid[coin.row][coin.col] = ' ';
             state.coins += 1;
             state.score += 10;
+            sfx('coin');
             addPopup(coin.x, coin.y - 12, '+10', '#e0a000');
             updateHUD();
         }
@@ -552,10 +561,13 @@
         if (player.invuln > 0) return;
 
         state.lives -= 1;
+        sfx('hit');
         updateHUD();
 
         if (state.lives <= 0) {
             state.playing = false;
+            sfx('lose');
+            if (window.GameAudio) window.GameAudio.stopBgm();
             showOverlay('😵', '游戏结束', '生命耗尽啦，再挑战一次吧！', '重新开始', () => {
                 resetGame();
             });
@@ -570,6 +582,8 @@
         if (!state.playing) return;
         state.playing = false;
         state.score += 300;
+        sfx('win');
+        if (window.GameAudio) window.GameAudio.stopBgm();
         updateHUD();
 
         if (state.levelIndex >= levels.length - 1) {
@@ -580,6 +594,7 @@
             showOverlay('🎉', '过关！', '金币 ' + state.coins + ' · 分数 ' + state.score, '下一关 →', () => {
                 loadLevel(state.levelIndex + 1);
                 state.playing = true;
+                if (window.GameAudio) window.GameAudio.startBgm();
                 hideOverlay();
             });
         }
@@ -1064,6 +1079,13 @@
         if (act) act();
     });
 
+    const audioBtn = document.getElementById('audioToggle');
+    audioBtn.addEventListener('click', () => {
+        if (!window.GameAudio) return;
+        const muted = window.GameAudio.toggleMute();
+        audioBtn.textContent = muted ? '🔇' : '🔊';
+    });
+
     function resetGame() {
         state.lives = 5;
         state.coins = 0;
@@ -1073,6 +1095,10 @@
 
         showOverlay('🍄', '像素闯关', '踩小怪、顶金币，抵达终点旗杆！', '开始冒险', () => {
             state.playing = true;
+            if (window.GameAudio) {
+                window.GameAudio.unlock();
+                window.GameAudio.startBgm();
+            }
         });
     }
 

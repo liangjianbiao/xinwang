@@ -64,6 +64,29 @@
     touch-action: none;
 }
 
+/* 声音开关 */
+.audio-toggle {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.82);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(60, 50, 100, 0.20);
+    backdrop-filter: blur(6px);
+    z-index: 15;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.audio-toggle:active {
+    transform: scale(0.94);
+}
+
 /* 触屏按钮 */
 .touch-controls {
     display: none;
