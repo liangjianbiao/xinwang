@@ -255,10 +255,10 @@ const extraNames = [
 
 // 每项：[行数, 列数, 路径步数, 云朵数]
 const extraSpecs = [
-    [7, 7, 10, 5], [7, 7, 11, 6], [7, 7, 12, 6], [7, 7, 12, 7], [7, 7, 13, 7],
-    [7, 8, 13, 7], [7, 8, 14, 8], [8, 8, 14, 8], [8, 8, 15, 8], [8, 8, 15, 9],
-    [8, 8, 16, 9], [8, 8, 16, 10], [8, 8, 17, 10], [8, 8, 18, 10], [8, 8, 18, 11],
-    [8, 8, 19, 11], [8, 8, 20, 11], [8, 8, 20, 12], [8, 8, 21, 12], [8, 8, 22, 12]
+    [7, 7, 11, 7], [7, 7, 12, 8], [7, 7, 13, 8], [7, 7, 13, 9], [7, 7, 14, 9],
+    [7, 8, 14, 9], [7, 8, 15, 10], [8, 8, 15, 10], [8, 8, 16, 10], [8, 8, 16, 11],
+    [8, 8, 17, 11], [8, 8, 17, 12], [8, 8, 18, 12], [8, 8, 19, 12], [8, 8, 19, 13],
+    [8, 8, 20, 13], [8, 8, 21, 13], [8, 8, 21, 14], [8, 8, 22, 14], [8, 8, 23, 14]
 ];
 
 function mulberry32(seed) {
@@ -347,8 +347,40 @@ for (let i = 0; i < extraSpecs.length; i++) {
     levels.push(buildExtraLevel(i));
 }
 
+/* =========================================================
+ * 障碍物类型
+ *   fog  迷雾：遮住附近未点亮圆点的数字
+ *   rock 石墙：相邻圆点第一次点击会被挡住，需要再点一次
+ *   fire 熔岩：同石墙，但提示文案不同
+ * ========================================================= */
+const OBSTACLE_TYPES = {
+    fog:  { icon: '☁️', name: '迷雾', desc: '遮住附近未点亮点的数字', bg: '#D6ECFC' },
+    rock: { icon: '🪨', name: '石墙', desc: '旁边的圆点会被挡一次', bg: '#E4E7EF' },
+    fire: { icon: '🔥', name: '熔岩', desc: '灼热逼人，旁边的圆点也要点两次', bg: '#FFE0D6' }
+};
+
+function assignObstacleTypes(level, idx) {
+    const rand = mulberry32(777 + idx * 131);
+    level.obstacles.forEach((obs, i) => {
+        if (obs.type) return;
+        let type;
+        if (idx < 2) {
+            type = 'fog';
+        } else if (idx < 5) {
+            type = i % 2 === 0 ? 'fog' : 'rock';
+        } else {
+            const pool = ['fog', 'rock', 'fire', 'fog', 'rock'];
+            type = pool[Math.floor(rand() * pool.length)];
+        }
+        obs.type = type;
+    });
+}
+
+levels.forEach((lv, i) => assignObstacleTypes(lv, i));
+
 let currentLevel = 0;
 let selectedDots = [];
+let guardPassed = new Set();
 let canvas;
 let ctx;
 let cellSize = 60;
@@ -369,17 +401,17 @@ function setupEventListeners() {
     });
     document.getElementById('btn-undo').addEventListener('click', undoStep);
     document.getElementById('btn-reset').addEventListener('click', resetLevel);
-    document.getElementById('btn-hint').addEventListener('click', showHint);
     document.getElementById('btn-next').addEventListener('click', nextLevel);
 }
 
 function loadLevel(levelIndex) {
     currentLevel = levelIndex;
     selectedDots = [];
+    guardPassed = new Set();
     
     const level = levels[levelIndex];
     updateLevelInfo();
-    updateHintsGrid();
+    renderLegend();
     resizeCanvas();
     drawBoard();
     
@@ -390,17 +422,27 @@ function updateLevelInfo() {
     document.getElementById('current-level').textContent = currentLevel + 1;
 }
 
-function updateHintsGrid() {
+function renderLegend() {
     const level = levels[currentLevel];
-    const grid = document.getElementById('hints-grid');
+    const grid = document.getElementById('obstacle-legend');
     grid.innerHTML = '';
-    
-    level.directions.forEach((dir, index) => {
+
+    const usedTypes = [];
+    level.obstacles.forEach(obs => {
+        if (!usedTypes.includes(obs.type)) usedTypes.push(obs.type);
+    });
+
+    usedTypes.forEach(type => {
+        const info = OBSTACLE_TYPES[type];
+        if (!info) return;
         const item = document.createElement('div');
-        item.className = 'hint-item';
+        item.className = 'legend-item';
         item.innerHTML = `
-            <span class="hint-number">${index + 1}</span>
-            <span class="hint-direction">${dir}</span>
+            <span class="legend-icon" style="background:${info.bg}">${info.icon}</span>
+            <span class="legend-text">
+                <span class="legend-name">${info.name}</span>
+                <span class="legend-desc">${info.desc}</span>
+            </span>
         `;
         grid.appendChild(item);
     });
@@ -438,20 +480,30 @@ function drawBoard() {
     ctx.shadowBlur = 6;
     ctx.shadowOffsetY = 2;
     level.obstacles.forEach(obs => {
+        const info = OBSTACLE_TYPES[obs.type] || OBSTACLE_TYPES.fog;
         const cx = padding + (obs.col + 0.5) * cellSize;
         const cy = padding + (obs.row + 0.5) * cellSize;
-        ctx.fillStyle = '#D6ECFC';
+        ctx.fillStyle = info.bg;
         ctx.beginPath();
         ctx.arc(cx, cy, cellSize * 0.32, 0, Math.PI * 2);
         ctx.fill();
         ctx.font = Math.floor(cellSize * 0.5) + 'px Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('☁️', cx, cy);
+        ctx.fillText(info.icon, cx, cy);
     });
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
     ctx.shadowOffsetY = 0;
+
+    // 迷雾相邻的格子：未点亮的圆点数字会被遮住
+    const fogAdj = new Set();
+    level.obstacles.forEach(obs => {
+        if (obs.type !== 'fog') return;
+        [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dr, dc]) => {
+            fogAdj.add((obs.row + dr) + ',' + (obs.col + dc));
+        });
+    });
 
     ctx.shadowColor = 'rgba(180, 140, 220, 0.35)';
     ctx.shadowBlur = 8;
@@ -476,11 +528,12 @@ function drawBoard() {
         ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
         
+        const hiddenByFog = !isSelected && !isCurrentTarget && fogAdj.has(dot.row + ',' + dot.col);
         ctx.fillStyle = 'white';
         ctx.font = 'bold ' + Math.floor(cellSize * 0.33) + 'px Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(index + 1, x, y);
+        ctx.fillText(hiddenByFog ? '?' : (index + 1), x, y);
     });
     ctx.shadowColor = 'transparent';
     ctx.shadowBlur = 0;
@@ -541,6 +594,15 @@ function handleCanvasClick(e) {
     
     if (dotIndex !== -1) {
         if (dotIndex === selectedDots.length) {
+            const guardObs = blockingObstacleNear(level, level.dots[dotIndex]);
+            if (guardObs && !guardPassed.has(dotIndex)) {
+                guardPassed.add(dotIndex);
+                const info = OBSTACLE_TYPES[guardObs.type];
+                showToast(`${info.icon} ${info.name}挡住了去路，再点一次！`);
+                shakeBoard();
+                return;
+            }
+
             selectedDots.push(dotIndex);
             drawBoard();
             
@@ -552,6 +614,31 @@ function handleCanvasClick(e) {
             drawBoard();
         }
     }
+}
+
+// 找到与圆点相邻（上下左右一格）的石墙/熔岩
+function blockingObstacleNear(level, dot) {
+    for (const obs of level.obstacles) {
+        if (obs.type !== 'rock' && obs.type !== 'fire') continue;
+        if (Math.abs(obs.row - dot.row) + Math.abs(obs.col - dot.col) === 1) return obs;
+    }
+    return null;
+}
+
+function showToast(text) {
+    const toast = document.getElementById('game-toast');
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove('show'), 1600);
+}
+
+function shakeBoard() {
+    canvas.classList.remove('shake');
+    // 强制重排以便重复触发动画
+    void canvas.offsetWidth;
+    canvas.classList.add('shake');
+    setTimeout(() => canvas.classList.remove('shake'), 420);
 }
 
 function findClickedDot(x, y, level) {
@@ -578,27 +665,8 @@ function undoStep() {
 
 function resetLevel() {
     selectedDots = [];
+    guardPassed = new Set();
     drawBoard();
-}
-
-function showHint() {
-    const level = levels[currentLevel];
-    const nextIndex = selectedDots.length;
-    
-    if (nextIndex < level.dots.length) {
-        const hintDot = level.dots[nextIndex];
-        const x = padding + hintDot.col * cellSize + cellSize / 2;
-        const y = padding + hintDot.row * cellSize + cellSize / 2;
-        
-        ctx.fillStyle = 'rgba(255, 194, 77, 0.35)';
-        ctx.beginPath();
-        ctx.arc(x, y, cellSize * 0.5, 0, Math.PI * 2);
-        ctx.fill();
-        
-        setTimeout(() => {
-            drawBoard();
-        }, 1000);
-    }
 }
 
 function showSuccess() {

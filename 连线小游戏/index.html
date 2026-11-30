@@ -31,10 +31,9 @@
 
         <main class="game-main">
             <div class="level-info-panel">
-                <div class="direction-hints">
-                    <div class="hints-title">📍 路线提示（按数字顺序）</div>
-                    <div class="hints-grid" id="hints-grid"></div>
-                </div>
+                <div class="hints-title">🧱 障碍图例</div>
+                <div class="obstacle-legend" id="obstacle-legend"></div>
+                <div class="panel-tip">迷雾会遮住附近尚未点亮的数字</div>
             </div>
 
             <div class="game-board">
@@ -60,8 +59,9 @@
         <div class="game-controls">
             <button id="btn-undo" class="btn btn-outline">撤销一步</button>
             <button id="btn-reset" class="btn btn-outline">重置当前关</button>
-            <button id="btn-hint" class="btn btn-primary">查看提示</button>
         </div>
+
+        <div class="game-toast" id="game-toast"></div>
 
         <div class="message-overlay" id="message-overlay">
             <div class="message-content">
