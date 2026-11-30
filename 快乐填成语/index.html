@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>快乐填成语 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="idiom-wrap">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <div class="idiom-hud">
+            <div class="hud-card"><span class="hud-label">题目</span><b id="hudIndex">1/10</b></div>
+            <div class="hud-card"><span class="hud-label">得分</span><b id="hudScore">0</b></div>
+            <div class="hud-card"><span class="hud-label">最佳</span><b id="hudBest">0</b></div>
+        </div>
+
+        <div class="idiom-stage">
+            <div class="progress"><i id="progressBar"></i></div>
+            <p class="progress-text" id="progressText">第 1 题 / 共 10 题</p>
+
+            <div class="idiom-card" id="idiomCard">
+                <div class="idiom-chars" id="idiomChars"></div>
+                <p class="idiom-hint" id="idiomHint">选一个字，把成语补完整</p>
+            </div>
+
+            <div class="option-grid" id="optionGrid"></div>
+            <p class="feedback" id="feedback"></p>
+        </div>
+
+        <p class="idiom-tips">点选下方的字填空 · 答对后查看成语讲解</p>
+    </div>
+
+    <!-- 成语讲解弹窗 -->
+    <div class="idiom-modal hidden" id="explainModal">
+        <div class="modal-card">
+            <div class="idiom-illustration" id="illustration">
+                <img id="modalImage" alt="成语插图">
+                <span class="illus-loading">插图加载中…</span>
+                <span class="illus-fallback">📜</span>
+            </div>
+            <div class="modal-icon">📖</div>
+            <h2 class="modal-idiom" id="modalIdiom">守株待兔</h2>
+            <p class="modal-pinyin" id="modalPinyin">shǒu zhū dài tù</p>
+
+            <div class="explain-block">
+                <span class="explain-label">释义</span>
+                <p id="modalMeaning"></p>
+            </div>
+            <div class="explain-block">
+                <span class="explain-label">出处</span>
+                <p id="modalOrigin"></p>
+            </div>
+            <div class="explain-block">
+                <span class="explain-label">例句</span>
+                <p id="modalExample"></p>
+            </div>
+
+            <button class="modal-btn" id="nextBtn">下一题</button>
+        </div>
+    </div>
+
+    <!-- 结算弹窗 -->
+    <div class="idiom-modal hidden" id="resultModal">
+        <div class="modal-card">
+            <div class="modal-icon">🏆</div>
+            <h2 class="modal-idiom">本局完成</h2>
+            <p class="result-score">得分 <b id="resultScore">0</b> 分</p>
+            <p class="result-best">历史最佳：<b id="resultBest">0</b> 分</p>
+            <button class="modal-btn" id="restartBtn">再来一局</button>
+        </div>
+    </div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="../game-audio.js" data-theme="puzzle"></script>
+    <script src="script.js"></script>
+</body>
+</html>

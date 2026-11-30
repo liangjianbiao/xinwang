@@ -1411,7 +1411,8 @@ function openGame(gameName) {
         '炮塔小人': '炮塔小人/cannon-crowd.html',
         '像素闯关': '像素闯关/index.html',
         '蜘蛛纸牌': '蜘蛛纸牌/index.html',
-        '见缝插针': '见缝插针/index.html'
+        '见缝插针': '见缝插针/index.html',
+        '快乐填成语': '快乐填成语/index.html'
     };
     
     if (gamePaths[gameName]) {
