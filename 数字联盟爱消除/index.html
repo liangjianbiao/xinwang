@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数字联盟爱消除 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="num-wrap">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <div class="num-hud">
+            <div class="hud-card"><span class="hud-label">关卡</span><b id="hudLevel">1</b></div>
+            <div class="hud-card"><span class="hud-label">分数</span><b id="hudScore">0</b></div>
+            <div class="hud-card"><span class="hud-label">步数</span><b id="hudMoves">25</b></div>
+            <div class="hud-card"><span class="hud-label">目标</span><b id="hudTarget">500</b></div>
+        </div>
+
+        <div class="num-stage">
+            <div class="num-board" id="board"></div>
+            <div class="combo-tip" id="comboTip"></div>
+            <div class="num-toast" id="toast"></div>
+
+            <div class="num-overlay" id="overlay">
+                <div class="overlay-card">
+                    <div class="overlay-icon" id="overlayIcon">🔢</div>
+                    <h2 id="overlayTitle">数字联盟爱消除</h2>
+                    <p id="overlayText">交换相邻数字，三个相同数字连成一线就能消除，达到目标分数即可过关！</p>
+                    <button class="overlay-btn" id="overlayBtn">开始游戏</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="num-tips">点击两个相邻数字交换位置 · 三个以上相同数字横竖相连即可消除</p>
+    </div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="../game-audio.js" data-theme="puzzle"></script>
+    <script src="script.js"></script>
+</body>
+</html>
