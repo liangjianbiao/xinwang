@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>蜘蛛纸牌 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="spider-wrap">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <header class="spider-header">
+            <div class="spider-title">
+                <span class="spider-emoji">🕷️</span>
+                <div>
+                    <h1>蜘蛛纸牌</h1>
+                    <p>把同花色 K 到 A 连成一组即可收走</p>
+                </div>
+            </div>
+
+            <div class="spider-controls">
+                <div class="diff-tabs" id="diffTabs">
+                    <button class="diff-tab active" data-diff="1">1 花色</button>
+                    <button class="diff-tab" data-diff="2">2 花色</button>
+                    <button class="diff-tab" data-diff="4">4 花色</button>
+                </div>
+                <button class="spider-btn" id="btnNew"><i class="fas fa-rotate-right"></i> 新游戏</button>
+                <button class="spider-btn" id="btnUndo"><i class="fas fa-undo"></i> 撤销</button>
+            </div>
+        </header>
+
+        <div class="spider-stats">
+            <div class="stat"><span>发牌</span><b id="statDeals">5</b></div>
+            <div class="stat"><span>移动</span><b id="statMoves">0</b></div>
+            <div class="stat"><span>分数</span><b id="statScore">500</b></div>
+            <div class="stat"><span>完成</span><b id="statDone">0 / 8</b></div>
+            <div class="stat"><span>时间</span><b id="statTime">00:00</b></div>
+        </div>
+
+        <div class="board-scroll">
+            <div class="board" id="board"></div>
+        </div>
+
+        <div class="spider-bottom">
+            <button class="stock-pile" id="stockPile">
+                <span class="stock-count" id="stockCount">5</span>
+                <span class="stock-label">剩余发牌</span>
+            </button>
+            <div class="done-slots" id="doneSlots"></div>
+        </div>
+
+        <p class="spider-tips">点一张牌选中，再点目标列放置 · 同花色顺降的牌可以整组拖动 · 空列可以放任意牌</p>
+    </div>
+
+    <div class="spider-overlay hidden" id="winOverlay">
+        <div class="win-card">
+            <div class="win-icon">🏆</div>
+            <h2>全部收完！</h2>
+            <p id="winStats">分数 500 · 用时 00:00</p>
+            <button class="spider-btn primary" id="btnAgain">再来一局</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

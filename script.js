@@ -1409,7 +1409,8 @@ function openGame(gameName) {
         '箭头排队游戏': '箭头排队游戏/arrow-puzzle.html',
         '签名随手写': '签名随手写/signature.html',
         '炮塔小人': '炮塔小人/cannon-crowd.html',
-        '像素闯关': '像素闯关/index.html'
+        '像素闯关': '像素闯关/index.html',
+        '蜘蛛纸牌': '蜘蛛纸牌/index.html'
     };
     
     if (gamePaths[gameName]) {
