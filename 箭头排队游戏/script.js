@@ -215,6 +215,7 @@
         if (state.timeLeft <= 0) {
             state.timeLeft = 0;
             stopTimer();
+            if (window.GameAudio) GameAudio.sfx('error');
             showModal('modalLose');
         }
         updateHUD();
@@ -555,6 +556,7 @@
             return;
         }
         dragArrowId = a.id;
+        if (window.GameAudio) GameAudio.sfx('tap');
         dragStartCell = { row: a.row, col: a.col };
         state.selectedArrowId = a.id;
         draw();
@@ -586,7 +588,12 @@
         }
 
         const moves = computePushMoves(a.id, dirKey);
-        if (moves.length === 0) { dragArrowId = null; return; }
+        if (moves.length === 0) {
+            if (window.GameAudio) GameAudio.sfx('error');
+            dragArrowId = null;
+            return;
+        }
+        if (window.GameAudio) GameAudio.sfx('clear');
 
         state.animating = true;
         animateMoves(moves, dirKey, () => {
@@ -605,6 +612,7 @@
 
             if (isWin()) {
                 stopTimer();
+                if (window.GameAudio) GameAudio.sfx('win');
                 document.getElementById('winStats').textContent =
                     `用时 ${LEVELS[state.levelIndex].time - state.timeLeft} 秒 · ${state.moves} 步`;
                 showModal('modalWin');
@@ -678,6 +686,7 @@
 
     /* ---------- 按钮 ---------- */
     document.getElementById('btnStartLevel').addEventListener('click', () => {
+        if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
         hideModal('modalLevel');
         startLevel();
     });

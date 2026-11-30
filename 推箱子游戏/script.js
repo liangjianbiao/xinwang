@@ -244,9 +244,11 @@ function initGame() {
     // 静音按钮初始化（用户记忆 + AudioContext 解锁）
     const soundBtn = document.getElementById('btn-sound');
     if (SFX.isMuted()) soundBtn.textContent = '🔇';
+    if (window.GameAudio) GameAudio.setMuted(SFX.isMuted());
     soundBtn.addEventListener('click', () => {
         const m = SFX.toggleMute();
         soundBtn.textContent = m ? '🔇' : '🔊';
+        if (window.GameAudio) GameAudio.setMuted(m);
         SFX.play('click');
     });
     // 任何用户手势都确保 AudioContext 进入 running（解决浏览器自动播放策略限制）
@@ -421,6 +423,7 @@ function resetLevel() {
 
 function restartGame() {
     SFX.play('click');
+    if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
     currentLevel = 0;
     loadLevel(currentLevel);
 }

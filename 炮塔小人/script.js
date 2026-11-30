@@ -221,6 +221,7 @@
 
     function gameOver() {
         game.running = false;
+        if (window.GameAudio) GameAudio.sfx('lose');
         dom.overStats.textContent = '得分 ' + game.score + ' · 第 ' + game.wave + ' 波';
         dom.modalOver.classList.remove('hidden');
     }
@@ -242,6 +243,7 @@
             spawnBlue(game.cannonX - 14, GY - 54, -78);
             spawnBlue(game.cannonX, GY - 58, 0);
             spawnBlue(game.cannonX + 14, GY - 54, 78);
+            if (window.GameAudio) GameAudio.sfx('shoot');
         }
 
         // 蓝人上移
@@ -289,8 +291,10 @@
                             game.drops.push({ x: r.drawX, y: r.y, vy: 95 });
                         }
                         updateHUD();
+                        if (window.GameAudio) GameAudio.sfx('clear');
                     } else {
                         burst(r.drawX, r.y, 3, '#ffb3b3');
+                        if (window.GameAudio) GameAudio.sfx('hit');
                     }
                     break;
                 }
@@ -321,6 +325,7 @@
                     }
                     burst(gt.x, gt.y, 8, '#ffd93d');
                     floatText(gt.x, gt.y - 14, '×' + gt.mult, '#e0a000');
+                    if (window.GameAudio) GameAudio.sfx('gate');
                 }
             }
         }
@@ -392,6 +397,7 @@
             game.waveDelay -= dt;
             if (game.waveDelay <= 0) {
                 game.wave++;
+                if (window.GameAudio) GameAudio.sfx('win');
                 startWave();
             }
         } else {
@@ -714,6 +720,7 @@
 
     /* ---------- 按钮 ---------- */
     dom.btnStart.addEventListener('click', () => {
+        if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
         dom.modalStart.classList.add('hidden');
         resetGame();
         game.running = true;
@@ -721,6 +728,7 @@
     });
 
     dom.btnPlayAgain.addEventListener('click', () => {
+        if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
         dom.modalOver.classList.add('hidden');
         resetGame();
         game.running = true;
@@ -728,6 +736,7 @@
     });
 
     dom.btnRestart.addEventListener('click', () => {
+        if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
         dom.modalOver.classList.add('hidden');
         resetGame();
         game.running = true;

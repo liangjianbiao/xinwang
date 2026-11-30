@@ -136,6 +136,8 @@ activeBuff: {
 totalScore: 0
 };
 
+let lastWallSfx = 0;
+
 const BGM = {
   ctx: null,
   isPlaying: false,
@@ -197,6 +199,7 @@ const BGM = {
   
   start(){
     if(this.isPlaying) return;
+    if(window.GameAudio) return;
     this.init();
     if(this.ctx.state === 'suspended'){
       this.ctx.resume();
@@ -242,6 +245,7 @@ const BGM = {
   
   resume(){
     if(this.isPlaying) return;
+    if(window.GameAudio) return;
     this.isPlaying = true;
     if(this.ctx && this.ctx.state === 'suspended'){
       this.ctx.resume();
@@ -395,6 +399,7 @@ function checkWallCollision(x,y,r){
 
 function triggerItemEffect(type){
   const cfg = CONFIG.itemTypes[type];
+  if (window.GameAudio) GameAudio.sfx(type === "coin" ? "coin" : "star");
   switch(type){
     case "coin":
       const add = cfg.score * gameState.scoreMultiplier;
@@ -504,10 +509,12 @@ function gameUpdate(){
         
         if(checkWallCollision(testX, gameState.ballY, CONFIG.ballRadius)){
           gameState.ballVx *= -0.4;
+          if (window.GameAudio && Date.now() - lastWallSfx > 400) { lastWallSfx = Date.now(); GameAudio.sfx('error'); }
           break;
         }
         if(checkWallCollision(gameState.ballX, testY, CONFIG.ballRadius)){
           gameState.ballVy *= -0.4;
+          if (window.GameAudio && Date.now() - lastWallSfx > 400) { lastWallSfx = Date.now(); GameAudio.sfx('error'); }
           break;
         }
         gameState.ballX = testX;
@@ -590,6 +597,7 @@ function startTimer(){
 }
 
 function gameWin(){
+  if (window.GameAudio) GameAudio.sfx('win');
   clearInterval(gameState.timer);
   gameState.isPlaying = false;
   const usedTime = CONFIG.maxTime[gameState.currentLv-1] - gameState.timeLeft;
@@ -630,6 +638,7 @@ function gameWin(){
 }
 
 function gameFail(){
+  if (window.GameAudio) GameAudio.sfx('lose');
   clearInterval(gameState.timer);
   gameState.isPlaying = false;
   failScoreText.innerText = gameState.score;
@@ -651,6 +660,7 @@ async function startGame(lv){
     }
   }
   loadLevel(lv);
+  if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
   mainMenu.classList.add('hidden');
   levelPanel.classList.add('hidden');
   winPanel.classList.add('hidden');
@@ -845,6 +855,7 @@ document.getElementById('failQuitBtn').onclick = ()=>{
   BGM.stop();
 };
 muteBtn.onclick = ()=>{
-  const isMuted = BGM.toggleMute();
+  const isMuted = window.GameAudio ? GameAudio.toggleMute() : BGM.toggleMute();
   muteBtn.innerText = isMuted ? '🔇' : '🔊';
 };
+if (window.GameAudio && GameAudio.isMuted()) muteBtn.innerText = '🔇';

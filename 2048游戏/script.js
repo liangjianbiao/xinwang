@@ -43,7 +43,7 @@ const SFX = (() => {
             case 'click': tone(800,0.05,'sine',0.2); break;
         }
     }
-    function toggle() { muted = !muted; if(gain) gain.gain.value = muted?0:0.3; localStorage.setItem('muted_2048', muted?'1':'0'); return muted; }
+    function toggle() { muted = !muted; if(gain) gain.gain.value = muted?0:0.3; localStorage.setItem('muted_2048', muted?'1':'0'); if (window.GameAudio) GameAudio.setMuted(muted); return muted; }
     return { play, toggle, ensure };
 })();
 
@@ -51,6 +51,7 @@ const SFX = (() => {
 function init() {
     document.getElementById('best').textContent = best;
     document.getElementById('sound-icon').textContent = muted ? '🔇' : '🔊';
+    if (window.GameAudio) GameAudio.setMuted(muted);
     newGame();
     bindEvents();
 }

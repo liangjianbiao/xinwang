@@ -194,6 +194,7 @@ function updateHomeStats() {
 }
 
 function startGame() {
+    if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
     const homeScreen = document.getElementById('home-screen');
     const gameContainer = document.getElementById('game-container');
     
@@ -274,6 +275,7 @@ function handleMouseDown(e) {
         isDragging = true;
         dragStartIndex = index;
         selectedPiece = index;
+        if (window.GameAudio) GameAudio.sfx('select');
         drawPuzzle();
     }
 }
@@ -335,6 +337,7 @@ function handleTouchStart(e) {
         isDragging = true;
         dragStartIndex = index;
         selectedPiece = index;
+        if (window.GameAudio) GameAudio.sfx('select');
         drawPuzzle();
     }
 }
@@ -537,11 +540,16 @@ function handleCanvasClick(e) {
 }
 
 function swapPieces(index1, index2) {
+    const beforeCorrect = puzzlePieces.filter((v, i) => v === i).length;
     [puzzlePieces[index1], puzzlePieces[index2]] = [puzzlePieces[index2], puzzlePieces[index1]];
+    const afterCorrect = puzzlePieces.filter((v, i) => v === i).length;
+    // 换完有拼块归位就播 match，否则播普通放置音
+    if (window.GameAudio) GameAudio.sfx(afterCorrect > beforeCorrect ? 'match' : 'place');
 }
 
 function checkCompletion() {
     if (isPuzzleComplete()) {
+        if (window.GameAudio) GameAudio.sfx('win');
         stopTimer();
         saveBestScore();
         showWinMessage();

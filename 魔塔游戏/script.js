@@ -190,6 +190,7 @@ let lastTouchTime = 0;
 let keyListenerAdded = false;
 let canvasEventsAdded = false;
 let mobileEventsAdded = false;
+let lastMoveSfx = 0;
 
 function initGame() {
     canvas = document.getElementById('game-canvas');
@@ -408,6 +409,7 @@ function movePlayer(dx, dy) {
             player.redKeys--;
             gameMap[ny][nx] = TILE.FLOOR;
             showInfo('打开了红色门！');
+            if (window.GameAudio) GameAudio.sfx('gate');
         } else {
             showInfo('需要一把红钥匙！');
             return;
@@ -417,6 +419,7 @@ function movePlayer(dx, dy) {
             player.yellowKeys--;
             gameMap[ny][nx] = TILE.FLOOR;
             showInfo('打开了黄门！');
+            if (window.GameAudio) GameAudio.sfx('gate');
         } else {
             showInfo('需要一把黄钥匙！');
             return;
@@ -426,6 +429,7 @@ function movePlayer(dx, dy) {
             player.blueKeys--;
             gameMap[ny][nx] = TILE.FLOOR;
             showInfo('打开了蓝门！');
+            if (window.GameAudio) GameAudio.sfx('gate');
         } else {
             showInfo('需要一把蓝钥匙！');
             return;
@@ -436,6 +440,7 @@ function movePlayer(dx, dy) {
 
     player.x = nx;
     player.y = ny;
+    if (window.GameAudio && Date.now() - lastMoveSfx > 150) { lastMoveSfx = Date.now(); GameAudio.sfx('move'); }
 
     if (tile === TILE.STAIRS_UP) {
         useStairs('up');
@@ -501,6 +506,7 @@ function handleItemPickup(tile, x, y) {
         default:
             return;
     }
+    if (window.GameAudio) GameAudio.sfx(tile === TILE.POTION || tile === TILE.BIG_POTION ? 'heal' : 'coin');
     gameMap[y][x] = TILE.FLOOR;
 }
 
@@ -520,6 +526,7 @@ function attackMonster(mx, my, tileType) {
 
     player.hp -= totalDamage;
     player.gold += def.gold;
+    if (window.GameAudio) GameAudio.sfx('hit');
 
     gameMap[my][mx] = TILE.FLOOR;
     showInfo(`⚔️ 击败${def.name}(攻${def.atk}/防${def.def}/血${def.hp})！获得${def.gold}金币，受到${totalDamage}伤害`);
@@ -556,6 +563,7 @@ function checkGameState() {
 }
 
 function showGameOver(victory) {
+    if (window.GameAudio) GameAudio.sfx(victory ? 'win' : 'lose');
     const overlay = document.getElementById('modal-overlay');
     const icon = document.getElementById('modal-icon');
     const title = document.getElementById('modal-title');
@@ -1016,6 +1024,7 @@ function drawPlayer(px, py, size) {
 }
 
 function restartGame() {
+    if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
     hideModal();
     canvasEventsAdded = false;
     mobileEventsAdded = false;

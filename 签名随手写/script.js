@@ -46,6 +46,7 @@
     function initTabs() {
         document.querySelectorAll('.sign-tab').forEach(tab => {
             tab.addEventListener('click', () => {
+                if (window.GameAudio) GameAudio.sfx('click');
                 document.querySelectorAll('.sign-tab').forEach(t => t.classList.remove('active'));
                 document.querySelectorAll('.sign-panel').forEach(p => p.classList.remove('active'));
                 tab.classList.add('active');
@@ -69,6 +70,7 @@
     function initStyleChips() {
         document.querySelectorAll('.style-chip').forEach(chip => {
             chip.addEventListener('click', () => {
+                if (window.GameAudio) GameAudio.sfx('select');
                 document.querySelectorAll('.style-chip').forEach(c => c.classList.remove('active'));
                 chip.classList.add('active');
                 currentStyleFilter = chip.dataset.style;
@@ -138,6 +140,7 @@
                 setTimeout(() => input.style.borderColor = '', 1200);
                 return;
             }
+            if (window.GameAudio) GameAudio.sfx('select');
             renderArtSignatures(name);
         };
         btn.addEventListener('click', doGenerate);

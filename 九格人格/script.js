@@ -334,6 +334,7 @@ function loadQuestion(index) {
             }
             
             updateButtons();
+            if (window.GameAudio) GameAudio.sfx('select');
         });
         
         const label = document.createElement('span');
@@ -408,9 +409,11 @@ function showResult() {
     document.getElementById('score-details').innerHTML = scoreHtml;
     
     showPage('result-page');
+    if (window.GameAudio) GameAudio.sfx('win');
 }
 
 document.getElementById('btn-normal').addEventListener('click', () => {
+    if (window.GameAudio) GameAudio.sfx('click');
     currentQuestions = normalQuestions;
     isProMode = false;
     currentIndex = 0;
@@ -421,6 +424,7 @@ document.getElementById('btn-normal').addEventListener('click', () => {
 });
 
 document.getElementById('btn-pro').addEventListener('click', () => {
+    if (window.GameAudio) GameAudio.sfx('click');
     currentQuestions = proQuestions;
     isProMode = true;
     currentIndex = 0;
@@ -431,6 +435,7 @@ document.getElementById('btn-pro').addEventListener('click', () => {
 });
 
 document.getElementById('btn-next').addEventListener('click', () => {
+    if (window.GameAudio) GameAudio.sfx('click');
     if (currentIndex < currentQuestions.length - 1) {
         currentIndex++;
         loadQuestion(currentIndex);
@@ -438,6 +443,7 @@ document.getElementById('btn-next').addEventListener('click', () => {
 });
 
 document.getElementById('btn-prev').addEventListener('click', () => {
+    if (window.GameAudio) GameAudio.sfx('click');
     if (currentIndex > 0) {
         const prevQuestion = currentQuestions[currentIndex];
         if (answers[currentIndex] !== undefined) {
@@ -458,5 +464,6 @@ document.getElementById('btn-submit').addEventListener('click', () => {
 });
 
 document.getElementById('btn-restart').addEventListener('click', () => {
+    if (window.GameAudio) GameAudio.sfx('click');
     showPage('welcome-page');
 });

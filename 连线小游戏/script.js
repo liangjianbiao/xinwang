@@ -396,6 +396,7 @@ function initGame() {
 function setupEventListeners() {
     canvas.addEventListener('click', handleCanvasClick);
     document.getElementById('btn-restart').addEventListener('click', () => {
+        if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
         currentLevel = 0;
         loadLevel(currentLevel);
     });
@@ -600,10 +601,12 @@ function handleCanvasClick(e) {
                 const info = OBSTACLE_TYPES[guardObs.type];
                 showToast(`${info.icon} ${info.name}挡住了去路，再点一次！`);
                 shakeBoard();
+                if (window.GameAudio) GameAudio.sfx('error');
                 return;
             }
 
             selectedDots.push(dotIndex);
+            if (window.GameAudio) GameAudio.sfx('select');
             drawBoard();
             
             if (selectedDots.length === level.dots.length) {
@@ -611,6 +614,7 @@ function handleCanvasClick(e) {
             }
         } else if (selectedDots.includes(dotIndex)) {
             selectedDots = selectedDots.slice(0, selectedDots.indexOf(dotIndex));
+            if (window.GameAudio) GameAudio.sfx('click');
             drawBoard();
         }
     }
@@ -670,6 +674,7 @@ function resetLevel() {
 }
 
 function showSuccess() {
+    if (window.GameAudio) GameAudio.sfx('win');
     document.getElementById('message-icon').textContent = '🎉';
     document.getElementById('message-title').textContent = '恭喜过关！';
     document.getElementById('message-text').textContent = `第 ${currentLevel + 1} 关完成！${levels[currentLevel].name}`;

@@ -37,6 +37,7 @@ function initAudio() {
 }
 
 function playSound(type) {
+    if (window.GameAudio && GameAudio.isMuted()) return;
     if (!audioContext) return;
     
     try {

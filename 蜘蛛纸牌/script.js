@@ -60,6 +60,7 @@
     }
 
     function newGame(diff) {
+        if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
         state.diff = diff;
         state.columns = Array.from({ length: 10 }, () => []);
         state.stock = buildDeck(diff);
@@ -215,6 +216,7 @@
         const idx = Number(cardEl.dataset.idx);
 
         if (!isMovableRun(col, idx)) {
+            if (window.GameAudio) GameAudio.sfx('error');
             toast('只能移动同花色连续顺降的一组牌');
             colEl.classList.add('shake');
             setTimeout(() => colEl.classList.remove('shake'), 300);
@@ -243,6 +245,7 @@
         if (dest.length > 0) {
             const top = dest[dest.length - 1];
             if (!top.faceUp || top.rank !== moving[0].rank + 1) {
+                if (window.GameAudio) GameAudio.sfx('error');
                 toast('只能放到大 1 点的牌上');
                 state.selection = null;
                 render();
@@ -256,6 +259,7 @@
         moving.forEach(card => dest.push(card));
 
         state.moves++;
+        if (window.GameAudio) GameAudio.sfx('place');
         state.score = Math.max(0, state.score - 1);
         state.selection = null;
 
@@ -270,6 +274,7 @@
         state.columns.forEach(col => {
             if (col.length && !col[col.length - 1].faceUp) {
                 col[col.length - 1].faceUp = true;
+                if (window.GameAudio) GameAudio.sfx('flip');
             }
         });
     }
@@ -289,6 +294,7 @@
                 state.done++;
                 state.completed.push(tail[0].suit);
                 state.score += 100;
+                if (window.GameAudio) GameAudio.sfx('clear');
                 if (col.length && !col[col.length - 1].faceUp) {
                     col[col.length - 1].faceUp = true;
                 }
@@ -311,6 +317,7 @@
 
         pushHistory();
 
+        if (window.GameAudio) GameAudio.sfx('deal');
         for (let c = 0; c < 10; c++) {
             const card = state.stock.pop();
             if (!card) break;
@@ -366,6 +373,7 @@
         if (state.done < 8) return;
         state.finished = true;
         stopTimer();
+        if (window.GameAudio) GameAudio.sfx('win');
         document.getElementById('winStats').textContent =
             '分数 ' + state.score + ' · 用时 ' + formatTime(state.seconds) + ' · 移动 ' + state.moves;
         document.getElementById('winOverlay').classList.remove('hidden');
