@@ -1,0 +1,305 @@
+/* ===== 多牛百变方块 ===== */
+
+.block-wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 92px 14px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.block-hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.block-hud .hud-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 8px 20px rgba(120, 100, 160, 0.12);
+}
+
+.block-hud .hud-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #9a94b5;
+    letter-spacing: 0.05em;
+}
+
+.block-hud b {
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: #4a3f78;
+}
+
+.block-hud .hud-card:nth-child(1) b { color: #e08a00; }
+.block-hud .hud-card:nth-child(2) b { color: #ff5a7a; }
+.block-hud .hud-card:nth-child(3) b { color: #5b5bd6; }
+
+.block-stage {
+    position: relative;
+    padding: 10px;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 10% 8%, rgba(255, 214, 140, 0.42), transparent 40%),
+        radial-gradient(circle at 92% 10%, rgba(190, 168, 255, 0.42), transparent 44%),
+        linear-gradient(160deg, #fff3e8 0%, #eef2ff 55%, #f8f1ff 100%);
+    box-shadow: 0 18px 40px rgba(120, 100, 160, 0.18);
+    overflow: hidden;
+}
+
+.block-board {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 3px;
+    padding: 8px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: inset 0 2px 8px rgba(120, 100, 160, 0.12);
+    position: relative;
+    z-index: 1;
+}
+
+.cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.78);
+    box-shadow: inset 0 1px 3px rgba(120, 100, 160, 0.1);
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.12s ease, background 0.12s ease;
+}
+
+.cell.c1 { background: linear-gradient(160deg, #ffc0cd, #ff8fa6); box-shadow: inset 0 2px 3px rgba(255,255,255,.6); }
+.cell.c2 { background: linear-gradient(160deg, #ffe89a, #ffcf3d); box-shadow: inset 0 2px 3px rgba(255,255,255,.6); }
+.cell.c3 { background: linear-gradient(160deg, #b9f0da, #7fd7b8); box-shadow: inset 0 2px 3px rgba(255,255,255,.6); }
+.cell.c4 { background: linear-gradient(160deg, #bcd4ff, #8fb2ff); box-shadow: inset 0 2px 3px rgba(255,255,255,.6); }
+.cell.c5 { background: linear-gradient(160deg, #ddc6ff, #b795ff); box-shadow: inset 0 2px 3px rgba(255,255,255,.6); }
+.cell.c6 { background: linear-gradient(160deg, #ffd6a8, #ffb268); box-shadow: inset 0 2px 3px rgba(255,255,255,.6); }
+
+.cell.ghost {
+    opacity: 0.55;
+    outline: 2px dashed rgba(91, 91, 214, 0.7);
+    outline-offset: -2px;
+    transform: scale(0.94);
+}
+
+.cell.clear {
+    animation: cellClear 0.26s ease forwards;
+}
+
+@keyframes cellClear {
+    0% { transform: scale(1); filter: brightness(1); }
+    40% { transform: scale(1.16); filter: brightness(1.5); }
+    100% { transform: scale(0); opacity: 0; }
+}
+
+.block-toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(59, 47, 99, 0.85);
+    color: #ffffff;
+    font-size: 0.74rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 8;
+}
+
+.block-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* 方块托盘 */
+.piece-tray {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 12px 10px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 10px 24px rgba(120, 100, 160, 0.12);
+}
+
+.piece {
+    border: 2px solid transparent;
+    border-radius: 16px;
+    background: #faf7ff;
+    padding: 8px 4px;
+    min-height: 92px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.piece:hover {
+    transform: translateY(-2px);
+}
+
+.piece.selected {
+    border-color: #5b5bd6;
+    background: #eef0ff;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(91, 91, 214, 0.24);
+}
+
+.piece.used {
+    opacity: 0.22;
+    pointer-events: none;
+    transform: none;
+}
+
+.piece.shake {
+    animation: pieceShake 0.32s ease;
+}
+
+@keyframes pieceShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(4px); }
+    75% { transform: translateX(-3px); }
+}
+
+.piece-grid {
+    display: grid;
+    gap: 2px;
+}
+
+.pcell {
+    width: clamp(12px, 3.6vw, 17px);
+    height: clamp(12px, 3.6vw, 17px);
+    border-radius: 4px;
+    background: transparent;
+}
+
+.pcell.on { box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.6); }
+.pcell.on.c1 { background: linear-gradient(160deg, #ffc0cd, #ff8fa6); }
+.pcell.on.c2 { background: linear-gradient(160deg, #ffe89a, #ffcf3d); }
+.pcell.on.c3 { background: linear-gradient(160deg, #b9f0da, #7fd7b8); }
+.pcell.on.c4 { background: linear-gradient(160deg, #bcd4ff, #8fb2ff); }
+.pcell.on.c5 { background: linear-gradient(160deg, #ddc6ff, #b795ff); }
+.pcell.on.c6 { background: linear-gradient(160deg, #ffd6a8, #ffb268); }
+
+/* 弹窗 */
+.block-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(30, 26, 56, 0.5);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    transition: opacity 0.2s ease;
+}
+
+.block-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.overlay-card {
+    width: min(86%, 330px);
+    padding: 24px 22px;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 22px 50px rgba(8, 10, 30, 0.4);
+    animation: blockPop 0.28s ease;
+}
+
+@keyframes blockPop {
+    from { transform: translateY(14px) scale(0.96); opacity: 0; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+}
+
+.overlay-icon {
+    font-size: 2.3rem;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.overlay-card h2 {
+    margin: 0 0 8px;
+    font-size: 1.24rem;
+    font-weight: 900;
+    color: #3b2f63;
+}
+
+.overlay-card p {
+    margin: 0 0 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #7a7495;
+}
+
+.overlay-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffb26b, #a78bfa);
+    color: #ffffff;
+    font-size: 0.98rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 10px 22px rgba(167, 139, 250, 0.36);
+}
+
+.overlay-btn:active {
+    transform: scale(0.97);
+}
+
+.block-tips {
+    margin: 0;
+    text-align: center;
+    font-size: 0.76rem;
+    color: #8d87a8;
+}
+
+@media (max-width: 520px) {
+    .block-wrap {
+        padding: 84px 10px 36px;
+    }
+
+    .block-stage {
+        border-radius: 18px;
+        padding: 8px;
+    }
+
+    .block-board {
+        gap: 3px;
+        padding: 6px;
+        border-radius: 14px;
+    }
+
+    .cell {
+        border-radius: 6px;
+    }
+
+    .piece-tray {
+        gap: 8px;
+        padding: 10px 8px;
+    }
+
+    .piece {
+        min-height: 82px;
+    }
+}
