@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>像素闯关 - 蘑菇冒险</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="platform-wrapper">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <div class="game-hud">
+            <div class="hud-card hud-level">
+                <span class="hud-label">关卡</span>
+                <span class="hud-value" id="hudLevel">1</span>
+            </div>
+            <div class="hud-card hud-coin">
+                <span class="hud-label">金币</span>
+                <span class="hud-value" id="hudCoins">0</span>
+            </div>
+            <div class="hud-card hud-life">
+                <span class="hud-label">生命</span>
+                <span class="hud-value" id="hudLives">5</span>
+            </div>
+            <div class="hud-card hud-score">
+                <span class="hud-label">分数</span>
+                <span class="hud-value" id="hudScore">0</span>
+            </div>
+            <div class="hud-card hud-skill">
+                <span class="hud-label">技能</span>
+                <span class="hud-value" id="hudSkill">就绪</span>
+            </div>
+        </div>
+
+        <div class="stage">
+            <canvas id="gameCanvas" width="960" height="576"></canvas>
+
+            <div class="touch-controls">
+                <div class="touch-side">
+                    <button class="touch-btn" data-key="left" aria-label="向左">◀</button>
+                    <button class="touch-btn" data-key="right" aria-label="向右">▶</button>
+                </div>
+                <div class="touch-side touch-right">
+                    <button class="touch-btn touch-skill" data-key="skill" aria-label="技能">⚡</button>
+                    <button class="touch-btn touch-jump" data-key="jump" aria-label="跳跃">跳</button>
+                </div>
+            </div>
+
+            <div class="game-overlay" id="gameOverlay">
+                <div class="overlay-card">
+                    <div class="overlay-icon" id="overlayIcon">🍄</div>
+                    <h2 class="overlay-title" id="overlayTitle">像素闯关</h2>
+                    <p class="overlay-text" id="overlayText">踩小怪、顶金币，抵达终点旗杆！</p>
+                    <button class="overlay-btn" id="overlayBtn">开始冒险</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="game-tips">← → / A D 移动 · 空格 / ↑ / W 跳跃 · J / K 发射能量弹 · 手机可用屏幕按钮</p>
+    </div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
