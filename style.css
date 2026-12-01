@@ -47,6 +47,20 @@
     --shadow-card-hover: 0 6px 14px rgba(43, 48, 68, 0.07), 0 18px 44px rgba(70, 64, 184, 0.16);
     --shadow-pop: 0 24px 64px rgba(30, 27, 75, 0.28);
     --dur: 0.25s;
+
+    /* 立体感阴影令牌 */
+    --perspective: 1400px;
+    --shadow-3d-base: 0 2px 0 rgba(60, 40, 120, 0.08),
+                     0 10px 18px rgba(60, 40, 120, 0.12),
+                     0 22px 42px rgba(60, 40, 120, 0.18);
+    --shadow-3d-hover: 0 4px 0 rgba(60, 40, 120, 0.10),
+                       0 18px 28px rgba(60, 40, 120, 0.18),
+                       0 42px 80px rgba(60, 40, 120, 0.26);
+    --shadow-3d-deep: 0 6px 0 rgba(60, 40, 120, 0.14),
+                      0 18px 28px rgba(60, 40, 120, 0.22),
+                      0 46px 96px rgba(60, 40, 120, 0.34);
+    --highlight-inset: inset 0 2px 0 rgba(255, 255, 255, 0.55),
+                        inset 0 -2px 0 rgba(60, 40, 120, 0.10);
 }
 
 /* 全局样式 */
@@ -2249,4 +2263,274 @@ footer {
     html {
         scroll-behavior: auto;
     }
+}
+
+/* ============================================================
+   通用立体感工具类 —— CSS 3D 透视链路
+   perspective + rotateX/rotateY 倾角 + translateZ 分层 + 高光遮罩 + 厚阴影
+   给游戏页面元素追加 class="stereo-xxx" 即可生效
+   ============================================================ */
+
+.stereo-stage,
+.stereo-3d-wrap {
+    perspective: var(--perspective);
+    perspective-origin: 50% 35%;
+    transform-style: preserve-3d;
+}
+
+.stereo-card,
+.stereo-panel {
+    transform: translateZ(18px);
+    box-shadow:
+        0 3px 0 rgba(60, 40, 120, 0.10),
+        0 10px 22px rgba(60, 40, 120, 0.16),
+        0 26px 52px rgba(60, 40, 120, 0.22),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.08);
+    transition: transform 0.22s cubic-bezier(.2,.9,.3,1.2), box-shadow 0.22s ease;
+}
+
+.stereo-card:hover,
+.stereo-panel:hover {
+    transform: translateZ(26px) rotateX(-1.5deg);
+    box-shadow:
+        0 5px 0 rgba(60, 40, 120, 0.12),
+        0 18px 32px rgba(60, 40, 120, 0.22),
+        0 44px 80px rgba(60, 40, 120, 0.30),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.10);
+}
+
+.stereo-pressable {
+    transform: translateZ(22px);
+    box-shadow:
+        0 3px 0 rgba(60, 40, 120, 0.16),
+        0 10px 20px rgba(60, 40, 120, 0.20),
+        0 22px 44px rgba(60, 40, 120, 0.24),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.10);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stereo-pressable:hover {
+    transform: translateZ(28px) rotateX(-1deg);
+    box-shadow:
+        0 5px 0 rgba(60, 40, 120, 0.18),
+        0 16px 26px rgba(60, 40, 120, 0.26),
+        0 38px 72px rgba(60, 40, 120, 0.32),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.12);
+}
+
+.stereo-pressable:active {
+    transform: translateZ(6px);
+    box-shadow:
+        0 1px 0 rgba(60, 40, 120, 0.14),
+        0 4px 10px rgba(60, 40, 120, 0.18),
+        0 10px 20px rgba(60, 40, 120, 0.22),
+        inset 0 2px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.12);
+}
+
+.stereo-tile {
+    transform: translateZ(8px);
+    box-shadow:
+        0 2px 0 rgba(60, 40, 120, 0.10),
+        0 4px 10px rgba(60, 40, 120, 0.14),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.08);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.stereo-overlay {
+    transform: translateZ(36px);
+    box-shadow:
+        0 4px 0 rgba(60, 40, 120, 0.12),
+        0 20px 38px rgba(60, 40, 120, 0.24),
+        0 56px 120px rgba(60, 40, 120, 0.34),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+.stereo-float {
+    transform: translateZ(40px);
+    box-shadow: 0 10px 22px rgba(60, 40, 120, 0.28);
+}
+
+/* 自动给已有游戏元素加立体感（避免改动大量 HTML） */
+
+/* HUD 卡片 */
+.game-hud > .hud-card,
+.block-hud > .hud-card {
+    transform: translateZ(18px);
+    box-shadow:
+        0 3px 0 rgba(60, 40, 120, 0.10),
+        0 10px 22px rgba(60, 40, 120, 0.16),
+        0 26px 52px rgba(60, 40, 120, 0.22),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.08);
+    transition: transform 0.22s cubic-bezier(.2,.9,.3,1.2), box-shadow 0.22s ease;
+}
+
+.game-hud > .hud-card:hover,
+.block-hud > .hud-card:hover {
+    transform: translateZ(26px) rotateX(-1.5deg);
+    box-shadow:
+        0 5px 0 rgba(60, 40, 120, 0.12),
+        0 18px 32px rgba(60, 40, 120, 0.22),
+        0 44px 80px rgba(60, 40, 120, 0.30),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.10);
+}
+
+/* 舞台容器 */
+.platform-wrapper > .stage,
+.block-stage,
+.num-stage,
+.game-stage {
+    transform-style: preserve-3d;
+    box-shadow:
+        0 4px 0 rgba(60, 40, 120, 0.10),
+        0 16px 32px rgba(60, 40, 120, 0.18),
+        0 38px 80px rgba(60, 40, 120, 0.26);
+}
+
+/* 方块托盘 / 道具按钮 */
+.piece,
+.prop-bar > .prop {
+    transform: translateZ(22px);
+    box-shadow:
+        0 3px 0 rgba(60, 40, 120, 0.16),
+        0 10px 20px rgba(60, 40, 120, 0.20),
+        0 22px 44px rgba(60, 40, 120, 0.24),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.10);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.piece:hover,
+.prop-bar > .prop:hover:not(.empty) {
+    transform: translateZ(28px) rotateX(-1deg);
+    box-shadow:
+        0 5px 0 rgba(60, 40, 120, 0.18),
+        0 16px 26px rgba(60, 40, 120, 0.26),
+        0 38px 72px rgba(60, 40, 120, 0.32),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.12);
+}
+
+.piece:active,
+.prop-bar > .prop:active:not(.empty) {
+    transform: translateZ(6px);
+}
+
+/* 棋盘/格子/彩色方块 */
+.cell,
+.tile,
+.ennea-cell {
+    transform: translateZ(8px);
+    box-shadow:
+        0 2px 0 rgba(60, 40, 120, 0.10),
+        0 4px 10px rgba(60, 40, 120, 0.14),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -2px 0 rgba(60, 40, 120, 0.08);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.cell:hover:not(.empty),
+.tile:hover:not(.empty) {
+    transform: translateZ(14px);
+}
+
+.cell.c1, .cell.c2, .cell.c3, .cell.c4, .cell.c5, .cell.c6,
+.tile.t1, .tile.t2, .tile.t3, .tile.t4, .tile.t5 {
+    box-shadow:
+        0 3px 0 rgba(60, 40, 120, 0.14),
+        0 8px 18px rgba(60, 40, 120, 0.18),
+        inset 0 2px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* 弹窗卡片 */
+.overlay-card {
+    transform: translateZ(36px);
+    box-shadow:
+        0 4px 0 rgba(60, 40, 120, 0.12),
+        0 20px 38px rgba(60, 40, 120, 0.24),
+        0 56px 120px rgba(60, 40, 120, 0.34),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* 弹窗内的大按钮 */
+.overlay-btn {
+    transform: translateZ(24px);
+    box-shadow:
+        0 5px 0 rgba(60, 40, 120, 0.18),
+        0 14px 28px rgba(60, 40, 120, 0.24),
+        0 36px 72px rgba(60, 40, 120, 0.30),
+        inset 0 2px 0 rgba(255, 255, 255, 0.6);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.overlay-btn:hover {
+    transform: translateZ(32px);
+    box-shadow:
+        0 7px 0 rgba(60, 40, 120, 0.20),
+        0 20px 36px rgba(60, 40, 120, 0.28),
+        0 44px 88px rgba(60, 40, 120, 0.36),
+        inset 0 2px 0 rgba(255, 255, 255, 0.65);
+}
+
+.overlay-btn:active {
+    transform: translateZ(8px);
+}
+
+/* 导航栏返回按钮、静音按钮 */
+.page-back,
+.audio-toggle {
+    transform: translateZ(20px);
+    box-shadow:
+        0 2px 0 rgba(60, 40, 120, 0.12),
+        0 8px 16px rgba(60, 40, 120, 0.18),
+        inset 0 2px 0 rgba(255, 255, 255, 0.55),
+        inset 0 -1px 0 rgba(60, 40, 120, 0.06);
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.page-back:active,
+.audio-toggle:active {
+    transform: translateZ(4px);
+}
+
+/* 卡牌（蜘蛛纸牌 / 记忆翻牌） */
+.card,
+.memory-card,
+.push-card {
+    transform: translateZ(10px);
+    box-shadow:
+        0 3px 0 rgba(60, 40, 120, 0.10),
+        0 10px 18px rgba(60, 40, 120, 0.14),
+        inset 0 2px 0 rgba(255, 255, 255, 0.7),
+        inset 0 -1px 0 rgba(60, 40, 120, 0.06);
+    transition: transform 0.18s ease;
+}
+
+.card:hover,
+.memory-card:hover,
+.push-card:hover {
+    transform: translateZ(16px) rotateX(-2deg);
+}
+
+.card.sel {
+    transform: translateZ(24px) rotateX(-3deg) translateY(-6px);
+    box-shadow:
+        0 4px 0 rgba(60, 40, 120, 0.14),
+        0 18px 32px rgba(60, 40, 120, 0.24),
+        inset 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+/* 浮动提示 */
+.block-toast,
+#comboTip {
+    transform: translateZ(40px);
+    box-shadow: 0 10px 22px rgba(60, 40, 120, 0.28);
 }
