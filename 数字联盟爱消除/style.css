@@ -307,6 +307,129 @@
     transform: scale(0.97);
 }
 
+/* 特殊方块 */
+.tile .sp-icon {
+    position: absolute;
+    right: 3px;
+    bottom: 1px;
+    font-size: 0.62em;
+    line-height: 1;
+    font-weight: 900;
+    opacity: 0.85;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.tile.sp-row {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), inset 0 -8px 0 rgba(91, 91, 214, 0.28);
+}
+
+.tile.sp-col {
+    box-shadow: inset 0 0 0 3px rgba(255, 255, 255, 0.9), inset -8px 0 0 rgba(91, 91, 214, 0.28);
+}
+
+.tile.sp-bomb {
+    animation: bombPulse 1.1s ease-in-out infinite;
+}
+
+.tile.sp-rainbow {
+    background: linear-gradient(135deg, #ff9fb2, #ffd93d, #8fdcc2, #9dbdff, #c3a0ff);
+}
+
+.tile.sp-rainbow .num {
+    color: #ffffff;
+    text-shadow: 0 2px 4px rgba(60, 40, 100, 0.35);
+}
+
+.tile.spawn {
+    animation: tileSpawn 0.32s ease;
+}
+
+@keyframes bombPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.16); }
+}
+
+@keyframes tileSpawn {
+    0% { transform: scale(0.4); opacity: 0.3; }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.num-board.aiming .tile {
+    cursor: crosshair;
+}
+
+.num-board.aiming .tile:hover {
+    outline: 3px solid #ffb26b;
+    outline-offset: -3px;
+}
+
+/* 道具栏 */
+.prop-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.prop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 8px;
+    border: 2px solid transparent;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #4a3f78;
+    font-size: 0.85rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 18px rgba(120, 100, 160, 0.12);
+    transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.prop:active {
+    transform: scale(0.97);
+}
+
+.prop .prop-icon {
+    font-size: 1rem;
+}
+
+.prop .count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #5b5bd6;
+    color: #ffffff;
+    font-size: 0.7rem;
+    line-height: 20px;
+    text-align: center;
+    box-shadow: 0 3px 8px rgba(91, 91, 214, 0.4);
+}
+
+.prop.armed {
+    border-color: #5b5bd6;
+    background: #eef0ff;
+    transform: translateY(-2px);
+}
+
+.prop.empty {
+    opacity: 0.42;
+    pointer-events: none;
+}
+
+.prop.empty .count {
+    background: #c8c4da;
+}
+
 .num-tips {
     margin: 0;
     text-align: center;
