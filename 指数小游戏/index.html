@@ -50,8 +50,9 @@
 
         <div class="expo-stage">
             <div class="expo-tabs">
-                <button type="button" class="expo-tab active" data-tab="lab">🧪 增长实验室</button>
+                <button type="button" class="expo-tab active" data-tab="lab">🧪 实验室</button>
                 <button type="button" class="expo-tab" data-tab="challenge">🎯 翻倍挑战</button>
+                <button type="button" class="expo-tab" data-tab="interact">🎮 互动玩法</button>
             </div>
 
             <div class="expo-value-panel">
@@ -108,6 +109,82 @@
                 </div>
             </div>
 
+            <!-- 互动玩法（三个小玩法） -->
+            <div class="interact-panel hidden" id="interactPanel">
+                <div class="ig-nav">
+                    <button type="button" class="ig-nav-btn active" data-ig="tap">👆 手速增长</button>
+                    <button type="button" class="ig-nav-btn" data-ig="timing">🎯 节奏踩点</button>
+                    <button type="button" class="ig-nav-btn" data-ig="race">🏁 曲线竞速</button>
+                </div>
+
+                <!-- 玩法一：手速增长 -->
+                <div class="ig-view" id="igTap">
+                    <div class="tap-zone" id="tapZone">
+                        <span class="tap-main" id="tapBig">×1</span>
+                        <span class="tap-sub">点一下 +1 步</span>
+                    </div>
+                    <div class="ig-stats">
+                        <div class="ig-stat"><span>已点击</span><b id="tapClicks">0</b></div>
+                        <div class="ig-stat"><span>1% 复利</span><b id="tapMulti">×1</b></div>
+                    </div>
+                    <div class="ig-cmp-title">同样 <b id="cmpN">0</b> 步，不同增长率的结果：</div>
+                    <div class="ig-cmp-list">
+                        <div class="ig-cmp">
+                            <label>1%</label>
+                            <div class="ig-bar"><i id="cmpBar1"></i></div>
+                            <em id="cmpVal1">×1</em>
+                        </div>
+                        <div class="ig-cmp">
+                            <label>10%</label>
+                            <div class="ig-bar"><i id="cmpBar10"></i></div>
+                            <em id="cmpVal10">×1</em>
+                        </div>
+                        <div class="ig-cmp">
+                            <label>50%</label>
+                            <div class="ig-bar"><i id="cmpBar50"></i></div>
+                            <em id="cmpVal50">×1</em>
+                        </div>
+                    </div>
+                    <div class="lab-actions">
+                        <button type="button" class="expo-reset-btn" id="tapReset">重置计数</button>
+                    </div>
+                    <p class="ig-hint">👆 一直点下去：100 步时 1% 只有 2.7 倍，50% 已经到 40 亿亿倍——这就是指数的可怕。</p>
+                </div>
+
+                <!-- 玩法二：节奏踩点 -->
+                <div class="ig-view hidden" id="igTiming">
+                    <div class="timing-head">
+                        <span>第 <b id="tRound">1</b>/8 轮</span>
+                        <span>本轮得分 <b id="tScore">0</b></span>
+                    </div>
+                    <div class="timing-track">
+                        <div class="timing-band" id="tBand"></div>
+                        <div class="timing-cursor" id="tCursor"></div>
+                    </div>
+                    <div class="timing-value">当前 <b id="tValue">×1</b> · 目标 <b id="tGoal">×2</b></div>
+                    <div class="lab-actions">
+                        <button type="button" class="expo-run-btn" id="tStopBtn">👆 按停</button>
+                    </div>
+                    <p class="ig-hint">指针在绿色区域内按停即可得分，越接近中心越准。共 8 轮，速度越来越快。</p>
+                </div>
+
+                <!-- 玩法三：曲线竞速 -->
+                <div class="ig-view hidden" id="igRace">
+                    <canvas id="raceCanvas" width="800" height="260"></canvas>
+                    <div class="race-bet-row">
+                        <span class="race-bet-label">押谁先到：</span>
+                        <button type="button" class="race-bet-btn" data-bet="expo">📈 指数 1.01ⁿ</button>
+                        <button type="button" class="race-bet-btn" data-bet="linear">📏 线性 +0.25n</button>
+                    </div>
+                    <div class="race-info" id="raceInfo">先选一个押注，再开始竞速</div>
+                    <div class="lab-actions">
+                        <button type="button" class="expo-run-btn" id="raceStart">▶ 开始竞速</button>
+                        <button type="button" class="expo-reset-btn" id="raceAgain">换一局</button>
+                    </div>
+                    <p class="ig-hint">💡 短距离时线性可能领先，但目标越大，指数曲线越会突然起飞。</p>
+                </div>
+            </div>
+
             <div class="expo-toast" id="expoToast"></div>
 
             <!-- 竞猜弹窗 -->
@@ -125,8 +202,8 @@
                 <div class="overlay-card">
                     <div class="overlay-icon" id="overlayIcon">📈</div>
                     <h2 id="overlayTitle">指数小游戏</h2>
-                    <p id="overlayText">从 1 开始指数增长：每天涨一点点，最后爆炸式上升！实验室自由观察，挑战关竞猜翻倍。</p>
-                    <button type="button" class="overlay-btn" id="overlayBtn">进入实验室</button>
+                    <p id="overlayText">从 1 开始指数增长：每天涨一点点，最后爆炸式上升！实验室自由观察，挑战关竞猜翻倍，还有手速、踩点、竞速三种互动玩法。</p>
+                    <button type="button" class="overlay-btn" id="overlayBtn">开始探索</button>
                 </div>
             </div>
         </div>

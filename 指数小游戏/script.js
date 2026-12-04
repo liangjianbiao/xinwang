@@ -54,6 +54,35 @@
 
     const toastEl = $('expoToast');
 
+    /* 互动玩法 DOM */
+    const interactPanel = $('interactPanel');
+    const valuePanel = document.querySelector('.expo-value-panel');
+    const igViews = {
+        tap: $('igTap'),
+        timing: $('igTiming'),
+        race: $('igRace')
+    };
+    const tapZone = $('tapZone');
+    const tapBig = $('tapBig');
+    const tapClicks = $('tapClicks');
+    const tapMulti = $('tapMulti');
+    const cmpN = $('cmpN');
+    const tapReset = $('tapReset');
+
+    const tRound = $('tRound');
+    const tScore = $('tScore');
+    const tBand = $('tBand');
+    const tCursor = $('tCursor');
+    const tValue = $('tValue');
+    const tGoal = $('tGoal');
+    const tStopBtn = $('tStopBtn');
+
+    const raceCanvas = $('raceCanvas');
+    const raceCtx = raceCanvas.getContext('2d');
+    const raceInfo = $('raceInfo');
+    const raceStart = $('raceStart');
+    const raceAgain = $('raceAgain');
+
     const state = {
         tab: 'lab',
         running: false,
@@ -82,6 +111,7 @@
 
     /* ---------- 格式化 ---------- */
     function fmtNum(v) {
+        if (v >= 1e16) return (v / 1e16).toFixed(2) + '亿亿';
         if (v >= 1e12) return (v / 1e12).toFixed(2) + '万亿';
         if (v >= 1e8) return (v / 1e8).toFixed(2) + '亿';
         if (v >= 1e4) return (v / 1e4).toFixed(2) + '万';
@@ -201,14 +231,22 @@
     function switchTab(tab) {
         if (state.tab === tab) return;
         setRunning(false);
+        stopInteract();
         state.tab = tab;
         document.querySelectorAll('.expo-tab').forEach(b => {
             b.classList.toggle('active', b.dataset.tab === tab);
         });
         labPanel.classList.toggle('hidden', tab !== 'lab');
         chalPanel.classList.toggle('hidden', tab !== 'challenge');
+        interactPanel.classList.toggle('hidden', tab !== 'interact');
+        canvas.style.display = tab === 'interact' ? 'none' : 'block';
+        valuePanel.style.display = tab === 'interact' ? 'none' : 'flex';
+
         if (tab === 'challenge') {
             loadLevel(state.level);
+        } else if (tab === 'interact') {
+            hudMode.textContent = '🎮 互动玩法';
+            activateIg(igMode);
         } else {
             state.r = 0.01;
             state.speed = 1;
@@ -611,6 +649,8 @@
             setRunning(true);
         } else if (mode === 'stop') {
             loadLevel(state.level);
+        } else if (mode === 'timing') {
+            timingReset();
         }
     });
 
@@ -632,6 +672,420 @@
             b.classList.toggle('active', b.dataset.scale === state.scale);
         });
     }
+
+    /* ================= 互动玩法 ================= */
+    let igMode = 'tap';
+
+    /* ---- 玩法一：手速增长 ---- */
+    let tapCount = 0;
+
+    function updateTapStats() {
+        const multi = Math.pow(1.01, tapCount);
+        tapBig.textContent = fmtMulti(multi);
+        tapClicks.textContent = tapCount;
+        tapMulti.textContent = fmtMulti(multi);
+        cmpN.textContent = tapCount;
+        [
+            [0.01, 'cmpBar1', 'cmpVal1'],
+            [0.1, 'cmpBar10', 'cmpVal10'],
+            [0.5, 'cmpBar50', 'cmpVal50']
+        ].forEach(([r, barId, valId]) => {
+            const v = Math.pow(1 + r, tapCount);
+            const lg = Math.log10(v);
+            $(barId).style.width = Math.min(100, Math.max(2, lg / 18 * 100)).toFixed(1) + '%';
+            $(valId).textContent = fmtMulti(v);
+        });
+    }
+
+    function onTapGrow() {
+        tapCount++;
+        updateTapStats();
+        tapZone.classList.remove('hit');
+        void tapZone.offsetWidth;
+        tapZone.classList.add('hit');
+        if (tapCount % 10 === 0) {
+            sfx('coin');
+            if (tapCount === 100) toast('100 步：1% 只有 ×2.7，50% 已到 40 亿亿倍');
+        } else {
+            sfx('click');
+        }
+    }
+
+    tapZone.addEventListener('click', onTapGrow);
+    tapReset.addEventListener('click', () => {
+        sfx('click');
+        tapCount = 0;
+        updateTapStats();
+    });
+
+    /* ---- 玩法二：节奏踩点 ---- */
+    const T_EXTRA = 6;
+    const timing = {
+        round: 0,
+        total: 8,
+        score: 0,
+        target: 0,
+        step: 0,
+        maxStep: 0,
+        dur: 0,
+        t0: 0,
+        running: false,
+        raf: 0,
+        gen: 0
+    };
+
+    function timingReset() {
+        cancelAnimationFrame(timing.raf);
+        timing.gen++;
+        timing.round = 0;
+        timing.score = 0;
+        timing.running = false;
+        tScore.textContent = '0';
+        startTimingRound();
+    }
+
+    function startTimingRound() {
+        timing.round++;
+        if (timing.round > timing.total) {
+            finishTiming();
+            return;
+        }
+        tRound.textContent = timing.round;
+        timing.target = 8 + Math.round(Math.random() * 16) + (8 - timing.round) * 2;
+        timing.maxStep = timing.target + T_EXTRA;
+        timing.step = 0;
+        timing.dur = Math.max(2200, 4600 - (timing.round - 1) * 330);
+        tGoal.textContent = '×' + trimZeros(Math.pow(1.01, timing.target).toFixed(2));
+
+        const bandL = (timing.target - 1.2) / timing.maxStep * 100;
+        const bandW = Math.max(5, 2.4 / timing.maxStep * 100);
+        tBand.style.left = bandL + '%';
+        tBand.style.width = bandW + '%';
+
+        updateTimingUI();
+        timing.running = true;
+        timing.t0 = performance.now();
+        timing.raf = requestAnimationFrame(timingLoop);
+    }
+
+    function timingLoop(now) {
+        if (!timing.running) return;
+        const p = Math.min(1, (now - timing.t0) / timing.dur);
+        timing.step = p * timing.maxStep;
+        updateTimingUI();
+        if (p >= 1) {
+            stopTimingNow(true);
+            return;
+        }
+        timing.raf = requestAnimationFrame(timingLoop);
+    }
+
+    function updateTimingUI() {
+        tCursor.style.left = Math.min(100, timing.step / timing.maxStep * 100) + '%';
+        tValue.textContent = '×' + trimZeros(Math.pow(1.01, timing.step).toFixed(2));
+    }
+
+    function stopTimingNow(auto) {
+        timing.running = false;
+        cancelAnimationFrame(timing.raf);
+        const d = Math.abs(timing.step - timing.target);
+        let gain, msg, snd;
+        if (!auto && d <= 0.5) {
+            gain = 100;
+            msg = '🎯 完美！误差仅 ' + d.toFixed(1) + ' 步 +100';
+            snd = 'win';
+        } else if (!auto && d <= 1.2) {
+            gain = 60;
+            msg = '🔥 很准！差 ' + d.toFixed(1) + ' 步 +60';
+            snd = 'clear';
+        } else if (!auto && d <= 2.2) {
+            gain = 30;
+            msg = '👍 差 ' + d.toFixed(1) + ' 步 +30';
+            snd = 'coin';
+        } else {
+            gain = 10;
+            msg = (auto ? '⏰ 冲过头了' : '😅 偏离较远') + '，差 ' + d.toFixed(1) + ' 步 +10';
+            snd = 'error';
+        }
+        timing.score += gain;
+        tScore.textContent = timing.score;
+        toast(msg);
+        sfx(snd);
+
+        const gen = timing.gen;
+        setTimeout(() => {
+            if (timing.gen === gen && state.tab === 'interact' && igMode === 'timing') {
+                startTimingRound();
+            }
+        }, 1100);
+    }
+
+    function finishTiming() {
+        overlay.dataset.mode = 'timing';
+        overlayIcon.textContent = '🎯';
+        overlayTitle.textContent = '节奏踩点完成';
+        overlayText.textContent = '8 轮共得 ' + timing.score + ' 分。' +
+            (timing.score >= 600 ? '节奏感相当精准，指数增长的节奏被你拿捏住了！'
+                : timing.score >= 350 ? '手感不错，再来一轮冲击更高分。'
+                    : '多练几轮，对指数的加速感会更敏锐。');
+        overlayBtn.textContent = '再玩一轮';
+        overlay.classList.remove('hidden');
+    }
+
+    tStopBtn.addEventListener('click', () => {
+        if (!timing.running) return;
+        stopTimingNow(false);
+    });
+
+    /* ---- 玩法三：曲线竞速 ---- */
+    const RACE_R = 0.01;
+    const RACE_LIN = 0.25;
+    const RACE_GOALS = [50, 100, 500, 2000];
+    const race = {
+        bet: null,
+        running: false,
+        finished: false,
+        raf: 0,
+        lastT: 0,
+        goal: 100,
+        expoSteps: 0,
+        linSteps: 0,
+        step: 0,
+        endStep: 0,
+        score: 0
+    };
+
+    function raceSetup() {
+        cancelAnimationFrame(race.raf);
+        race.running = false;
+        race.finished = false;
+        race.lastT = 0;
+        race.step = 0;
+        race.bet = null;
+        race.goal = RACE_GOALS[Math.floor(Math.random() * RACE_GOALS.length)];
+        race.expoSteps = Math.ceil(Math.log(race.goal) / Math.log(1 + RACE_R));
+        race.linSteps = Math.ceil(race.goal / RACE_LIN);
+        race.endStep = Math.max(race.expoSteps, race.linSteps);
+        document.querySelectorAll('.race-bet-btn').forEach(b => {
+            b.classList.remove('active');
+            b.disabled = false;
+        });
+        raceStart.disabled = false;
+        raceStart.textContent = '▶ 开始竞速';
+        raceInfo.textContent = '目标 ×' + race.goal + ' · 先选一个押注，再开始';
+        drawRace();
+    }
+
+    function raceRun() {
+        if (race.running || race.finished) return;
+        if (!race.bet) {
+            toast('先押「指数」或「线性」再开始');
+            return;
+        }
+        unlockAudio();
+        race.running = true;
+        race.lastT = 0;
+        race.step = 0;
+        raceStart.disabled = true;
+        document.querySelectorAll('.race-bet-btn').forEach(b => { b.disabled = true; });
+        raceInfo.textContent = '目标 ×' + race.goal + ' · 两条曲线赛跑中…';
+        race.raf = requestAnimationFrame(raceLoop);
+    }
+
+    function raceLoop(now) {
+        if (!race.running) return;
+        if (!race.lastT) race.lastT = now;
+        const dt = Math.min(60, now - race.lastT);
+        race.lastT = now;
+        race.step += race.endStep / 3600 * dt;
+        if (race.step >= race.endStep) {
+            race.step = race.endStep;
+            race.running = false;
+            drawRace();
+            raceFinish();
+            return;
+        }
+        drawRace();
+        race.raf = requestAnimationFrame(raceLoop);
+    }
+
+    function raceFinish() {
+        race.finished = true;
+        const expoWin = race.expoSteps < race.linSteps;
+        const correct = race.bet === (expoWin ? 'expo' : 'linear');
+        const gain = correct ? 80 : 10;
+        race.score += gain;
+        sfx(correct ? 'win' : 'error');
+        raceInfo.textContent =
+            '📈 指数 ' + race.expoSteps + ' 步 · 📏 线性 ' + race.linSteps + ' 步 → ' +
+            (expoWin ? '指数先到！' : '线性先到！') + ' ' +
+            (correct ? '押注正确 +80' : '押错了 +10') + '（累计 ' + race.score + '）';
+        raceStart.disabled = true;
+        raceStart.textContent = '本局结束';
+        toast(expoWin ? '目标越大，指数越猛——后发先至！' : '短距离线性还能领先，把目标放大试试指数');
+    }
+
+    function drawRace() {
+        const W = raceCanvas.width;
+        const H = raceCanvas.height;
+        const pad = { l: 46, r: 14, t: 18, b: 26 };
+        const pw = W - pad.l - pad.r;
+        const ph = H - pad.t - pad.b;
+        const yCap = race.goal * 1.05;
+
+        raceCtx.clearRect(0, 0, W, H);
+        const bg = raceCtx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#fffdf8');
+        bg.addColorStop(1, '#f4f1fd');
+        raceCtx.fillStyle = bg;
+        raceCtx.fillRect(0, 0, W, H);
+
+        const xOf = s => pad.l + (Math.min(s, race.endStep) / race.endStep) * pw;
+        const yOf = v => pad.t + ph - Math.min(1, v / yCap) * ph;
+
+        // 网格
+        raceCtx.strokeStyle = 'rgba(91, 91, 214, 0.12)';
+        raceCtx.lineWidth = 1;
+        for (let i = 0; i <= 4; i++) {
+            const y = pad.t + ph * i / 4;
+            raceCtx.beginPath();
+            raceCtx.moveTo(pad.l, y);
+            raceCtx.lineTo(W - pad.r, y);
+            raceCtx.stroke();
+        }
+
+        // 纵轴刻度
+        raceCtx.fillStyle = '#8d87a8';
+        raceCtx.font = '11px sans-serif';
+        raceCtx.textAlign = 'right';
+        for (let i = 0; i <= 4; i++) {
+            raceCtx.fillText(fmtNumMath(yCap * (1 - i / 4)), pad.l - 6, pad.t + ph * i / 4 + 4);
+        }
+        raceCtx.textAlign = 'center';
+        raceCtx.fillText('步数 0', pad.l + 18, H - 8);
+        raceCtx.fillText('步数 ' + race.endStep, W - pad.r - 26, H - 8);
+
+        // 目标线
+        const yGoal = yOf(race.goal);
+        raceCtx.strokeStyle = '#e8456f';
+        raceCtx.setLineDash([6, 5]);
+        raceCtx.lineWidth = 1.5;
+        raceCtx.beginPath();
+        raceCtx.moveTo(pad.l, yGoal);
+        raceCtx.lineTo(W - pad.r, yGoal);
+        raceCtx.stroke();
+        raceCtx.setLineDash([]);
+        raceCtx.fillStyle = '#e8456f';
+        raceCtx.textAlign = 'left';
+        raceCtx.fillText('目标 ×' + race.goal, pad.l + 4, yGoal - 5);
+
+        // 指数曲线
+        const expoSeg = Math.min(race.step, race.expoSteps);
+        raceCtx.beginPath();
+        const samples = 140;
+        for (let i = 0; i <= samples; i++) {
+            const s = expoSeg * i / samples;
+            const v = Math.pow(1 + RACE_R, s);
+            const x = xOf(s);
+            const y = yOf(v);
+            if (i === 0) raceCtx.moveTo(x, y); else raceCtx.lineTo(x, y);
+        }
+        raceCtx.strokeStyle = '#5b5bd6';
+        raceCtx.lineWidth = 3;
+        raceCtx.lineJoin = 'round';
+        raceCtx.stroke();
+
+        // 线性曲线
+        const linSeg = Math.min(race.step, race.linSteps);
+        raceCtx.beginPath();
+        raceCtx.moveTo(xOf(0), yOf(0));
+        raceCtx.lineTo(xOf(linSeg), yOf(RACE_LIN * linSeg));
+        raceCtx.strokeStyle = '#ff8a2b';
+        raceCtx.lineWidth = 3;
+        raceCtx.stroke();
+
+        // 端点
+        const dot = (x, y, color) => {
+            raceCtx.beginPath();
+            raceCtx.arc(x, y, 5, 0, Math.PI * 2);
+            raceCtx.fillStyle = color;
+            raceCtx.fill();
+            raceCtx.strokeStyle = '#ffffff';
+            raceCtx.lineWidth = 2;
+            raceCtx.stroke();
+        };
+        dot(xOf(expoSeg), yOf(Math.pow(1 + RACE_R, expoSeg)), '#5b5bd6');
+        dot(xOf(linSeg), yOf(RACE_LIN * linSeg), '#ff8a2b');
+
+        // 图例
+        raceCtx.font = 'bold 12px sans-serif';
+        raceCtx.textAlign = 'left';
+        raceCtx.fillStyle = '#5b5bd6';
+        raceCtx.fillText('📈 指数 1.01ⁿ', pad.l + 6, pad.t + 12);
+        raceCtx.fillStyle = '#ff8a2b';
+        raceCtx.fillText('📏 线性 +0.25n', pad.l + 6, pad.t + 28);
+    }
+
+    function fmtNumMath(v) {
+        if (v >= 1000) return Math.round(v / 100) / 10 + 'k';
+        return String(Math.round(v));
+    }
+
+    document.querySelectorAll('.race-bet-btn').forEach(b => {
+        b.addEventListener('click', () => {
+            if (race.running || race.finished) return;
+            race.bet = b.dataset.bet;
+            document.querySelectorAll('.race-bet-btn').forEach(x => {
+                x.classList.toggle('active', x === b);
+            });
+            sfx('select');
+            raceInfo.textContent = '目标 ×' + race.goal + ' · 已押「' +
+                (race.bet === 'expo' ? '指数' : '线性') + '」，点开始竞速';
+        });
+    });
+
+    raceStart.addEventListener('click', raceRun);
+    raceAgain.addEventListener('click', () => {
+        sfx('click');
+        raceSetup();
+    });
+
+    /* ---- 玩法切换 ---- */
+    function activateIg(mode) {
+        igMode = mode;
+        document.querySelectorAll('.ig-nav-btn').forEach(b => {
+            b.classList.toggle('active', b.dataset.ig === mode);
+        });
+        Object.keys(igViews).forEach(k => {
+            igViews[k].classList.toggle('hidden', k !== mode);
+        });
+        if (mode === 'timing') {
+            timingReset();
+        } else if (mode === 'race') {
+            raceSetup();
+        }
+    }
+
+    function stopInteract() {
+        timing.gen++;
+        if (timing.running) {
+            timing.running = false;
+            cancelAnimationFrame(timing.raf);
+        }
+        if (race.running) {
+            race.running = false;
+            cancelAnimationFrame(race.raf);
+        }
+    }
+
+    document.querySelectorAll('.ig-nav-btn').forEach(b => {
+        b.addEventListener('click', () => {
+            if (igMode === b.dataset.ig) return;
+            sfx('click');
+            stopInteract();
+            activateIg(b.dataset.ig);
+        });
+    });
 
     /* ---------- 初始化 ---------- */
     hudBest.textContent = best;

@@ -501,3 +501,343 @@
         gap: 6px;
     }
 }
+
+/* ============ 互动玩法 ============ */
+
+.interact-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.ig-nav {
+    display: flex;
+    gap: 6px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 4px 12px rgba(120, 100, 160, 0.14);
+}
+
+.ig-nav-btn {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #7a7495;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+}
+
+.ig-nav-btn.active {
+    background: linear-gradient(135deg, #5b5bd6, #8b7cf0);
+    color: #ffffff;
+    box-shadow: 0 5px 14px rgba(91, 91, 214, 0.32);
+}
+
+.ig-view {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.82);
+    box-shadow: 0 6px 16px rgba(120, 100, 160, 0.12);
+}
+
+/* ---- 手速增长 ---- */
+.tap-zone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: 148px;
+    border-radius: 18px;
+    background:
+        radial-gradient(circle at 50% 45%, #ffffff 0%, #f1eeff 55%, #e6e0ff 100%);
+    border: 3px solid #d9d2f7;
+    cursor: pointer;
+    user-select: none;
+    overflow: hidden;
+    transition: transform 0.08s ease, border-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.tap-zone:active {
+    transform: scale(0.985);
+    border-color: #8b7cf0;
+}
+
+.tap-zone.hit {
+    animation: tapHit 0.22s ease;
+}
+
+@keyframes tapHit {
+    0% { box-shadow: 0 0 0 0 rgba(139, 124, 240, 0.5); }
+    100% { box-shadow: 0 0 0 22px rgba(139, 124, 240, 0); }
+}
+
+.tap-main {
+    font-size: clamp(2rem, 9vw, 2.9rem);
+    font-weight: 900;
+    color: #4640b8;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+}
+
+.tap-sub {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #9a94b5;
+    letter-spacing: 0.08em;
+}
+
+.ig-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.ig-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 3px 10px rgba(120, 100, 160, 0.14);
+}
+
+.ig-stat span {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #9a94b5;
+}
+
+.ig-stat b {
+    font-size: 1rem;
+    font-weight: 900;
+    color: #4a3f78;
+    font-variant-numeric: tabular-nums;
+}
+
+.ig-cmp-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #7a7495;
+}
+
+.ig-cmp-title b {
+    color: #4640b8;
+}
+
+.ig-cmp-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.ig-cmp {
+    display: grid;
+    grid-template-columns: 34px 1fr 76px;
+    align-items: center;
+    gap: 8px;
+}
+
+.ig-cmp label {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #7a7495;
+    text-align: right;
+}
+
+.ig-bar {
+    height: 12px;
+    border-radius: 999px;
+    background: #ece8fa;
+    overflow: hidden;
+}
+
+.ig-bar i {
+    display: block;
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #8b7cf0, #5b5bd6);
+    transition: width 0.15s ease;
+}
+
+.ig-cmp:nth-child(2) .ig-bar i {
+    background: linear-gradient(90deg, #ffb457, #ff8a2b);
+}
+
+.ig-cmp:nth-child(3) .ig-bar i {
+    background: linear-gradient(90deg, #ff7f9c, #e8456f);
+}
+
+.ig-cmp em {
+    font-style: normal;
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #4640b8;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+/* ---- 节奏踩点 ---- */
+.timing-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #7a7495;
+}
+
+.timing-head b {
+    color: #4640b8;
+}
+
+.timing-track {
+    position: relative;
+    height: 42px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f3f0ff, #e6e1fb);
+    box-shadow: inset 0 2px 6px rgba(120, 100, 160, 0.16);
+    overflow: hidden;
+}
+
+.timing-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    background: linear-gradient(180deg, rgba(76, 217, 100, 0.65), rgba(52, 199, 89, 0.85));
+    border-left: 2px solid #1f9d4c;
+    border-right: 2px solid #1f9d4c;
+    border-radius: 6px;
+}
+
+.timing-cursor {
+    position: absolute;
+    top: -3px;
+    bottom: -3px;
+    left: 0;
+    width: 6px;
+    margin-left: -3px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #ff9f43, #e8456f);
+    box-shadow: 0 0 10px rgba(232, 69, 111, 0.7);
+}
+
+.timing-value {
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #7a7495;
+}
+
+.timing-value b {
+    color: #4640b8;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---- 曲线竞速 ---- */
+#raceCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    background: #fffdf8;
+    box-shadow: 0 4px 14px rgba(120, 100, 160, 0.12);
+}
+
+.race-bet-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.race-bet-label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #7a7495;
+}
+
+.race-bet-btn {
+    flex: 1;
+    min-width: 118px;
+    padding: 9px 8px;
+    border: 2px solid #e3defa;
+    border-radius: 12px;
+    background: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #4a3f78;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.race-bet-btn:active {
+    transform: scale(0.97);
+}
+
+.race-bet-btn.active[data-bet="expo"] {
+    border-color: #5b5bd6;
+    background: #eef0ff;
+    color: #4640b8;
+}
+
+.race-bet-btn.active[data-bet="linear"] {
+    border-color: #ff8a2b;
+    background: #fff4e8;
+    color: #b05a00;
+}
+
+.race-bet-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.race-info {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #4a3f78;
+    min-height: 1.2em;
+}
+
+.ig-hint {
+    margin: 0;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    color: #8d87a8;
+}
+
+@media (max-width: 520px) {
+    .ig-nav-btn {
+        font-size: 0.72rem;
+    }
+
+    .ig-cmp {
+        grid-template-columns: 30px 1fr 66px;
+        gap: 6px;
+    }
+
+    .tap-zone {
+        height: 132px;
+    }
+}
