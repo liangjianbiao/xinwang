@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>指数小游戏 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="expo-wrap stereo-3d-wrap">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <div class="game-hud expo-hud">
+            <div class="hud-card"><span class="hud-label">模式</span><b id="hudMode">🧪 实验室</b></div>
+            <div class="hud-card"><span class="hud-label">分数</span><b id="hudScore">0</b></div>
+            <div class="hud-card"><span class="hud-label">最高</span><b id="hudBest">0</b></div>
+        </div>
+
+        <div class="expo-stage">
+            <div class="expo-tabs">
+                <button type="button" class="expo-tab active" data-tab="lab">🧪 增长实验室</button>
+                <button type="button" class="expo-tab" data-tab="challenge">🎯 翻倍挑战</button>
+            </div>
+
+            <div class="expo-value-panel">
+                <div class="expo-current">
+                    <span class="expo-num" id="curValue">1</span>
+                    <span class="expo-multi" id="curMulti">×1</span>
+                </div>
+                <div class="expo-sub" id="curStep">第 0 步 · 每步 ×1.01（+1%）</div>
+            </div>
+
+            <canvas id="chart" width="800" height="360"></canvas>
+
+            <!-- 实验室控制区 -->
+            <div class="lab-panel" id="labPanel">
+                <div class="expo-ctl-row">
+                    <span class="ctl-label">增长率</span>
+                    <div class="rate-group">
+                        <button type="button" class="rate-btn" data-r="0.01">1%</button>
+                        <button type="button" class="rate-btn" data-r="0.02">2%</button>
+                        <button type="button" class="rate-btn" data-r="0.05">5%</button>
+                        <button type="button" class="rate-btn" data-r="0.1">10%</button>
+                        <button type="button" class="rate-btn" data-r="0.2">20%</button>
+                        <button type="button" class="rate-btn" data-r="0.5">50%</button>
+                    </div>
+                </div>
+                <div class="expo-ctl-row">
+                    <span class="ctl-label">速度</span>
+                    <div class="rate-group">
+                        <button type="button" class="speed-btn" data-s="1">1×</button>
+                        <button type="button" class="speed-btn" data-s="2">2×</button>
+                        <button type="button" class="speed-btn" data-s="4">4×</button>
+                        <button type="button" class="speed-btn" data-s="8">8×</button>
+                    </div>
+                    <div class="scale-group">
+                        <button type="button" class="scale-btn active" data-scale="linear">线性</button>
+                        <button type="button" class="scale-btn" data-scale="log">对数</button>
+                    </div>
+                </div>
+                <div class="lab-actions">
+                    <button type="button" class="expo-run-btn" id="labRun">▶ 开始增长</button>
+                    <button type="button" class="expo-reset-btn" id="labReset">重置</button>
+                </div>
+            </div>
+
+            <!-- 挑战控制区 -->
+            <div class="chal-panel hidden" id="chalPanel">
+                <div class="chal-info" id="chalInfo">第 1 关 · 增长率 50% · 目标 ×64</div>
+                <div class="chal-progress"><div class="chal-bar" id="chalBar"></div></div>
+                <div class="chal-tip">💡 指数增长的秘密：无论从哪一步开始，翻倍所需的步数都一样！</div>
+                <div class="lab-actions">
+                    <button type="button" class="expo-run-btn" id="chalRun">▶ 开始挑战</button>
+                    <button type="button" class="expo-guess-btn" id="guessBtn">🎲 竞猜翻倍</button>
+                    <button type="button" class="expo-reset-btn" id="chalStop">结束本关</button>
+                </div>
+            </div>
+
+            <div class="expo-toast" id="expoToast"></div>
+
+            <!-- 竞猜弹窗 -->
+            <div class="guess-overlay hidden" id="guessOverlay">
+                <div class="guess-card">
+                    <h3>🎲 翻倍竞猜</h3>
+                    <p id="guessText"></p>
+                    <div class="guess-opts" id="guessOpts"></div>
+                    <button type="button" class="guess-cancel" id="guessCancel">先不猜了</button>
+                </div>
+            </div>
+
+            <!-- 结算弹窗 -->
+            <div class="expo-overlay hidden" id="overlay">
+                <div class="overlay-card">
+                    <div class="overlay-icon" id="overlayIcon">📈</div>
+                    <h2 id="overlayTitle">指数小游戏</h2>
+                    <p id="overlayText">从 1 开始指数增长：每天涨一点点，最后爆炸式上升！实验室自由观察，挑战关竞猜翻倍。</p>
+                    <button type="button" class="overlay-btn" id="overlayBtn">进入实验室</button>
+                </div>
+            </div>
+        </div>
+
+        <p class="expo-tips">指数增长 = 每一步都乘 (1 + 增长率) · 切到「对数」看看，指数曲线会变成一条直线</p>
+    </div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="../game-audio.js" data-theme="puzzle"></script>
+    <script src="script.js"></script>
+</body>
+</html>

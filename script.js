@@ -1415,7 +1415,8 @@ function openGame(gameName) {
         '快乐填成语': '快乐填成语/index.html',
         '平衡小落': '平衡小落/index.html',
         '数字联盟爱消除': '数字联盟爱消除/index.html',
-        '多牛百变方块': '多牛百变方块/index.html'
+        '多牛百变方块': '多牛百变方块/index.html',
+        '指数小游戏': '指数小游戏/index.html'
     };
     
     if (gamePaths[gameName]) {

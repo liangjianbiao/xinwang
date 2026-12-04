@@ -1,0 +1,503 @@
+/* ===== 指数小游戏 ===== */
+
+.expo-wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 92px 14px 44px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.expo-hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.expo-hud .hud-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 6px;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.expo-hud .hud-label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #9a94b5;
+    letter-spacing: 0.05em;
+}
+
+.expo-hud b {
+    font-size: 1.05rem;
+    font-weight: 900;
+    color: #4a3f78;
+}
+
+.expo-hud .hud-card:nth-child(1) b { color: #5b5bd6; }
+.expo-hud .hud-card:nth-child(2) b { color: #e08a00; }
+.expo-hud .hud-card:nth-child(3) b { color: #ff5a7a; }
+
+.expo-stage {
+    position: relative;
+    padding: 12px;
+    border-radius: 24px;
+    background:
+        radial-gradient(circle at 10% 8%, rgba(139, 124, 240, 0.20), transparent 42%),
+        radial-gradient(circle at 92% 10%, rgba(255, 159, 67, 0.20), transparent 44%),
+        linear-gradient(160deg, #f4f1ff 0%, #fff4ea 100%);
+    box-shadow: 0 18px 40px rgba(120, 100, 160, 0.18);
+    overflow: hidden;
+}
+
+/* 模式切换 */
+.expo-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.expo-tab {
+    flex: 1;
+    padding: 9px 6px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #7a7495;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(120, 100, 160, 0.12);
+    transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.expo-tab.active {
+    background: linear-gradient(135deg, #5b5bd6, #8b7cf0);
+    color: #ffffff;
+    box-shadow: 0 6px 16px rgba(91, 91, 214, 0.35);
+}
+
+/* 数值面板 */
+.expo-value-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: #ffffff;
+    margin-bottom: 10px;
+    box-shadow: 0 6px 16px rgba(120, 100, 160, 0.14);
+}
+
+.expo-current {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+}
+
+.expo-num {
+    font-size: clamp(1.4rem, 5.5vw, 2.1rem);
+    font-weight: 900;
+    color: #3b2f63;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 60vw;
+}
+
+.expo-multi {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff9f43, #ffc24d);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 900;
+    box-shadow: 0 3px 8px rgba(240, 140, 31, 0.35);
+}
+
+.expo-sub {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #8d87a8;
+    text-align: right;
+}
+
+/* 图表 */
+#chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    box-shadow: 0 4px 14px rgba(120, 100, 160, 0.12);
+}
+
+/* 控制区 */
+.lab-panel,
+.chal-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.8);
+    margin-top: 10px;
+    box-shadow: 0 6px 16px rgba(120, 100, 160, 0.12);
+}
+
+.hidden {
+    display: none !important;
+}
+
+.expo-ctl-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.ctl-label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #7a7495;
+    min-width: 3.2em;
+}
+
+.rate-group,
+.scale-group {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.rate-btn,
+.speed-btn,
+.scale-btn {
+    padding: 6px 11px;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #4a3f78;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(120, 100, 160, 0.14);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.rate-btn:active,
+.speed-btn:active,
+.scale-btn:active {
+    transform: scale(0.95);
+}
+
+.rate-btn.active,
+.speed-btn.active,
+.scale-btn.active {
+    border-color: #5b5bd6;
+    background: #eef0ff;
+    color: #4640b8;
+}
+
+.lab-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.expo-run-btn {
+    flex: 2;
+    padding: 11px 10px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff9f43, #ffc24d);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(240, 140, 31, 0.35), 0 10px 20px rgba(240, 140, 31, 0.25);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.expo-run-btn.running {
+    background: linear-gradient(135deg, #8b7cf0, #5b5bd6);
+    box-shadow: 0 5px 0 rgba(70, 64, 184, 0.35), 0 10px 20px rgba(91, 91, 214, 0.25);
+}
+
+.expo-run-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 rgba(70, 64, 184, 0.3);
+}
+
+.expo-guess-btn {
+    flex: 1.4;
+    padding: 11px 8px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff6b9d, #ff8fb3);
+    color: #ffffff;
+    font-size: 0.86rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(214, 74, 122, 0.35), 0 10px 20px rgba(232, 90, 138, 0.25);
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.expo-guess-btn:active {
+    transform: translateY(2px);
+}
+
+.expo-guess-btn.pending {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+.expo-reset-btn {
+    flex: 1;
+    padding: 11px 8px;
+    border: 2px dashed #c9c4e0;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #7a7495;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.expo-reset-btn:active {
+    transform: scale(0.96);
+}
+
+.chal-info {
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #3b2f63;
+}
+
+.chal-progress {
+    height: 10px;
+    border-radius: 999px;
+    background: #e8e4f8;
+    overflow: hidden;
+}
+
+.chal-bar {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #5b5bd6, #ff9f43);
+    transition: width 0.15s ease;
+}
+
+.chal-tip {
+    font-size: 0.72rem;
+    color: #8d87a8;
+    line-height: 1.5;
+}
+
+/* 浮动提示 */
+.expo-toast {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-6px);
+    max-width: 86%;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(59, 47, 99, 0.88);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.expo-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* 竞猜弹窗 */
+.guess-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 22;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(30, 26, 56, 0.5);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.guess-card {
+    width: min(88%, 340px);
+    padding: 22px 20px;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 22px 50px rgba(8, 10, 30, 0.4);
+}
+
+.guess-card h3 {
+    margin: 0 0 8px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #3b2f63;
+}
+
+.guess-card p {
+    margin: 0 0 14px;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #7a7495;
+}
+
+.guess-opts {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+}
+
+.guess-opt {
+    padding: 13px 8px;
+    border: 2px solid #e3defa;
+    border-radius: 14px;
+    background: #faf8ff;
+    font-size: 0.95rem;
+    font-weight: 900;
+    color: #4640b8;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.guess-opt:hover {
+    border-color: #5b5bd6;
+    background: #eef0ff;
+}
+
+.guess-opt:active {
+    transform: scale(0.96);
+}
+
+.guess-cancel {
+    margin-top: 12px;
+    padding: 6px 10px;
+    border: none;
+    background: none;
+    color: #8d87a8;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+/* 结算弹窗 */
+.expo-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(30, 26, 56, 0.5);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+}
+
+.expo-overlay .overlay-card {
+    width: min(88%, 340px);
+    padding: 24px 22px;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: center;
+    animation: expoPop 0.28s ease;
+}
+
+@keyframes expoPop {
+    from { transform: translateZ(36px) translateY(14px) scale(0.96); opacity: 0; }
+    to { transform: translateZ(36px) translateY(0) scale(1); opacity: 1; }
+}
+
+.overlay-icon {
+    font-size: 2.3rem;
+    line-height: 1;
+    margin-bottom: 6px;
+}
+
+.expo-overlay .overlay-card h2 {
+    margin: 0 0 8px;
+    font-size: 1.22rem;
+    font-weight: 900;
+    color: #3b2f63;
+}
+
+.expo-overlay .overlay-card p {
+    margin: 0 0 16px;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #7a7495;
+}
+
+.expo-overlay .overlay-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #5b5bd6, #8b7cf0);
+    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(91, 91, 214, 0.36);
+}
+
+.expo-overlay .overlay-btn:active {
+    transform: scale(0.97);
+}
+
+.expo-tips {
+    margin: 0;
+    text-align: center;
+    font-size: 0.76rem;
+    color: #8d87a8;
+}
+
+@media (max-width: 520px) {
+    .expo-wrap {
+        padding: 84px 10px 36px;
+    }
+
+    .expo-stage {
+        border-radius: 18px;
+        padding: 8px;
+    }
+
+    .expo-sub {
+        display: none;
+    }
+
+    .guess-opts {
+        gap: 6px;
+    }
+}
