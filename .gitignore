@@ -5,3 +5,6 @@
 *.flac
 *.ogg
 *.baiduyun.uploading.cfg
+
+# IDE 生成的 HTML 分享打包缓存
+.trae-html-share-packages/
