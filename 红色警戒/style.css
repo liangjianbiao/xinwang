@@ -3,10 +3,11 @@
 .ra-wrap {
     max-width: 1000px;
     margin: 0 auto;
-    padding: 88px 12px 40px;
+    padding: 78px 12px 16px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
 }
 
 .ra-hud {
@@ -49,24 +50,28 @@
     border-radius: 16px;
     overflow: hidden;
     box-shadow: 0 14px 34px rgba(20, 30, 50, 0.28);
-    background: #24382a;
+    background: #1c2a21;
     line-height: 0;
 }
 
 #raCanvas {
     display: block;
-    width: 100%;
+    width: min(100%, calc((100vh - 268px) * 1.6));
+    width: min(100%, calc((100dvh - 268px) * 1.6));
     height: auto;
     aspect-ratio: 960 / 600;
+    margin: 0 auto;
     touch-action: none;
     cursor: crosshair;
+    border-radius: 6px;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.08), 0 10px 26px rgba(0, 0, 0, 0.4);
 }
 
 .ra-tip {
     position: absolute;
-    top: 10px;
+    bottom: 12px;
     left: 50%;
-    transform: translateX(-50%) translateY(-8px);
+    transform: translateX(-50%) translateY(8px);
     max-width: 88%;
     padding: 6px 16px;
     border-radius: 999px;
@@ -88,7 +93,6 @@
     opacity: 1;
     transform: translateX(-50%) translateY(0);
 }
-
 /* 建造栏 */
 .ra-buildbar {
     display: grid;
@@ -213,7 +217,7 @@
 
 @media (max-width: 560px) {
     .ra-wrap {
-        padding: 80px 8px 30px;
+        padding: 74px 8px 8px;
     }
 
     .ra-hud .hud-label {
@@ -235,5 +239,24 @@
 
     .ra-build em {
         font-size: 0.58rem;
+    }
+}
+
+@media (max-height: 680px) {
+    .ra-wrap {
+        gap: 6px;
+        padding-top: 72px;
+    }
+
+    .ra-hint {
+        display: none;
+    }
+
+    .ra-hud .hud-card {
+        padding: 4px 2px;
+    }
+
+    .ra-build {
+        padding: 5px 1px;
     }
 }
