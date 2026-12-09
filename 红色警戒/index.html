@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>红色警戒 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="ra-wrap stereo-3d-wrap">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <div class="game-hud ra-hud">
+            <div class="hud-card"><span class="hud-label">资金</span><b id="hudMoney">1500</b></div>
+            <div class="hud-card"><span class="hud-label">电力</span><b id="hudPower">0/0</b></div>
+            <div class="hud-card"><span class="hud-label">油田</span><b id="hudOil">0/0</b></div>
+            <div class="hud-card"><span class="hud-label">部队</span><b id="hudUnits">0</b></div>
+            <div class="hud-card hud-time"><span class="hud-label">时间</span><b id="hudTime">0:00</b></div>
+        </div>
+
+        <div class="ra-stage">
+            <canvas id="raCanvas" width="960" height="600"></canvas>
+            <div class="ra-tip" id="raTip"></div>
+
+            <div class="ra-overlay" id="raOverlay">
+                <div class="overlay-card">
+                    <div class="overlay-icon" id="raIcon">🪖</div>
+                    <h2 id="raTitle">红色警戒</h2>
+                    <p id="raText">建电厂供能，建矿场赚钱，建兵营出兵；派部队占领自动出现的油田，摧毁敌方基地即可获胜。</p>
+                    <button type="button" class="overlay-btn" id="raStart">开始作战</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ra-buildbar" id="raBuildbar">
+            <button type="button" class="ra-build" data-build="power">⚡<span>电厂</span><em>$300</em></button>
+            <button type="button" class="ra-build" data-build="refinery">⛏<span>矿场</span><em>$500</em></button>
+            <button type="button" class="ra-build" data-build="barracks">🎖<span>兵营</span><em>$400</em></button>
+            <button type="button" class="ra-build" data-build="infantry">🪖<span>步兵</span><em>$100</em></button>
+            <button type="button" class="ra-build" data-build="tank">🚙<span>坦克</span><em>$260</em></button>
+        </div>
+
+        <p class="ra-hint">点击选中部队 · 点地面移动 · 点敌人攻击 · 拖拽框选 · 部队站在油田上可占领</p>
+    </div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="../game-audio.js" data-theme="action"></script>
+    <script src="script.js"></script>
+</body>
+</html>
