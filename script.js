@@ -1427,6 +1427,45 @@ function openGame(gameName) {
     }
 }
 
+/* ===== 关注我们：账号复制 ===== */
+function showSocialToast(text) {
+    let toast = document.getElementById('socialToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'socialToast';
+        toast.className = 'social-toast';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(showSocialToast.timer);
+    showSocialToast.timer = setTimeout(() => toast.classList.remove('show'), 1900);
+}
+
+function copySocial(text, label) {
+    const done = () => showSocialToast((label || '') + '已复制：' + text);
+    const fallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.top = '-1000px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+            if (document.execCommand('copy')) done();
+        } catch (e) {
+            showSocialToast('复制失败，请手动记录：' + text);
+        }
+        document.body.removeChild(ta);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else {
+        fallback();
+    }
+}
+
 function toggleBGM() {
     const bgmPlayer = document.getElementById('bgm-player');
     const bgmBtn = document.getElementById('bgm-toggle');
