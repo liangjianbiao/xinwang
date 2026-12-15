@@ -13,6 +13,7 @@ const levels = levelGrids.map((g, i) => ({
 }));
 
 let currentLevel = 0;
+let unlockedLevel = 0; // 冲关进度：已解锁到的关卡索引（0 表示仅第 1 关可玩）
 let gridSize = levels[0].grid;
 let pieces = gridSize * gridSize;
 let pieceSize = Math.floor(BOARD_TARGET / gridSize);
@@ -32,6 +33,7 @@ let customImages = [];
 
 function init() {
     loadBestScores();
+    loadProgress();
     initHomeScreen();
 }
 
@@ -44,7 +46,11 @@ function initHomeScreen() {
     renderLevelGrid();
     updateHomeStats();
     
-    document.getElementById('btn-start').addEventListener('click', startGame);
+    document.getElementById('btn-start').addEventListener('click', () => {
+        // 开始按钮始终从当前冲关进度进入；全部通关后从头再玩
+        currentLevel = unlockedLevel >= levels.length ? 0 : unlockedLevel;
+        startGame();
+    });
     document.getElementById('file-upload').addEventListener('change', handleHomeFileUpload);
 }
 
@@ -79,12 +85,17 @@ function setupEventListeners() {
     document.getElementById('btn-back').addEventListener('click', goHome);
     document.getElementById('file-upload-game').addEventListener('change', handleGameFileUpload);
 
-    // 原图预览弹窗
-    document.getElementById('btn-preview').addEventListener('click', openPreview);
-    document.getElementById('preview-close').addEventListener('click', closePreview);
-    document.getElementById('preview-overlay').addEventListener('click', function(e) {
-        if (e.target === this) closePreview();
-    });
+    // 原图预览弹窗（页面存在对应元素时才绑定）
+    const btnPreview = document.getElementById('btn-preview');
+    const previewOverlay = document.getElementById('preview-overlay');
+    const previewClose = document.getElementById('preview-close');
+    if (btnPreview && previewOverlay) btnPreview.addEventListener('click', openPreview);
+    if (previewClose) previewClose.addEventListener('click', closePreview);
+    if (previewOverlay) {
+        previewOverlay.addEventListener('click', function(e) {
+            if (e.target === this) closePreview();
+        });
+    }
 
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('keydown', function(e) {
@@ -109,53 +120,82 @@ function renderLevelGrid() {
         levelItem.className = 'level-item';
         levelItem.dataset.level = index;
 
-        if (level.custom) {
-            levelItem.classList.add('custom-level');
+        const isLocked = index > unlockedLevel;
+        const isCurrent = index === unlockedLevel && index < levels.length;
+        const isDone = index < unlockedLevel;
+
+        if (isLocked) levelItem.classList.add('locked');
+        if (isCurrent) levelItem.classList.add('current');
+        if (isDone) levelItem.classList.add('done');
+        if (level.custom) levelItem.classList.add('custom-level');
+        
+        if (isLocked) {
+            // 未解锁：锁图标 + 关卡序号
+            const lock = document.createElement('span');
+            lock.className = 'level-lock';
+            lock.textContent = '🔒';
+            levelItem.appendChild(lock);
+            const num = document.createElement('span');
+            num.className = 'level-lock-num';
+            num.textContent = `第 ${index + 1} 关`;
+            levelItem.appendChild(num);
+        } else {
+            const placeholder = document.createElement('span');
+            placeholder.className = 'level-placeholder';
+            placeholder.textContent = `${index + 1}`;
+            levelItem.appendChild(placeholder);
+            
+            const img = new Image();
+            img.className = 'level-image';
+            img.onload = () => {
+                img.classList.add('loaded');
+                if (placeholder.parentNode) placeholder.style.opacity = '0';
+            };
+            img.onerror = () => { img.style.display = 'none'; };
+            levelItem.appendChild(img);
+            setTimeout(() => { img.src = level.image; }, index * 60);
         }
         
-        const placeholder = document.createElement('span');
-        placeholder.className = 'level-placeholder';
-        placeholder.textContent = `${index + 1}`;
-        levelItem.appendChild(placeholder);
-        
-        const img = new Image();
-        img.className = 'level-image';
-        img.crossOrigin = 'anonymous';
-        img.onload = () => {
-            img.classList.add('loaded');
-            if (placeholder.parentNode) {
-                placeholder.style.opacity = '0';
-            }
-        };
-        img.onerror = () => {
-            img.style.display = 'none';
-        };
-        levelItem.appendChild(img);
+        if (isCurrent) {
+            const badge = document.createElement('span');
+            badge.className = 'level-badge';
+            badge.textContent = '冲！';
+            levelItem.appendChild(badge);
+        }
         
         const stars = getStarsForLevel(index);
-        if (stars) {
+        if (stars && !isLocked) {
             const starsSpan = document.createElement('span');
             starsSpan.className = 'level-stars';
             starsSpan.textContent = stars;
             levelItem.appendChild(starsSpan);
         }
         
-        levelItem.addEventListener('click', () => {
-            document.querySelectorAll('.level-item').forEach(item => item.classList.remove('selected'));
-            levelItem.classList.add('selected');
-            currentLevel = index;
-        });
+        if (!isLocked) {
+            levelItem.addEventListener('click', () => {
+                currentLevel = index;
+                startGame();
+            });
+        }
         
         levelGrid.appendChild(levelItem);
-        
-        setTimeout(() => {
-            img.src = level.image;
-        }, index * 100);
     });
     
-    if (levels.length > 0) {
-        document.querySelector('.level-item').classList.add('selected');
+    // 开始按钮与冲关提示
+    const allDone = unlockedLevel >= levels.length;
+    const btnStart = document.getElementById('btn-start');
+    if (allDone) {
+        btnStart.textContent = '🎊 已全部通关 · 再玩一次';
+    } else if (unlockedLevel === 0 && !bestScores[0]) {
+        btnStart.textContent = '🚩 开始冲关';
+    } else {
+        btnStart.textContent = `继续冲关 · 第 ${unlockedLevel + 1} 关`;
     }
+    
+    const doneCount = Math.min(unlockedLevel, levels.length);
+    document.getElementById('rush-tip').textContent = allDone
+        ? `🎊 恭喜！${levels.length} 关全部通关，点击已解锁关卡可重玩刷三星！`
+        : `已冲过 ${doneCount} / ${levels.length} 关，完成当前关即可解锁下一关！`;
 }
 
 // 星级阈值随拼块总数缩放：3 星 ≤ 0.7N 步，2 星 ≤ 1.3N 步，否则 1 星
@@ -225,12 +265,10 @@ function handleHomeFileUpload(e) {
         const imageDataUrl = event.target.result;
         addCustomLevel(imageDataUrl);
 
+        // 上传的图片作为自定义关直接进入，不影响主冲关进度
         currentLevel = levels.length - 1;
-        renderLevelGrid();
-
         document.getElementById('file-upload').value = '';
-
-        alert('图片上传成功！请点击开始游戏。');
+        startGame();
     };
     reader.readAsDataURL(file);
 }
@@ -255,8 +293,6 @@ function handleGameFileUpload(e) {
         loadLevel(currentLevel);
 
         document.getElementById('file-upload-game').value = '';
-
-        alert('图片上传成功！开始新的拼图关卡。');
     };
     reader.readAsDataURL(file);
 }
@@ -652,7 +688,7 @@ function solvePuzzle() {
     selectedPiece = null;
     drawPuzzle();
     stopTimer();
-    showWinMessage();
+    showWinMessage(true); // 自动完成为演示，不解锁下一关
 }
 
 function startTimer() {
@@ -703,21 +739,42 @@ function loadBestScores() {
     }
 }
 
-function showWinMessage() {
+function loadProgress() {
+    const saved = parseInt(localStorage.getItem('puzzle_unlocked'), 10);
+    if (!isNaN(saved) && saved >= 0) unlockedLevel = saved;
+}
+
+function saveProgress() {
+    localStorage.setItem('puzzle_unlocked', String(unlockedLevel));
+}
+
+function showWinMessage(isDemo) {
+    // 冲关解锁：仅当真实完成「当前该冲的关」才解锁下一关
+    // （重玩旧关、自定义上传关、自动完成演示均不影响主进度）
+    if (!isDemo && currentLevel === unlockedLevel && unlockedLevel < levels.length) {
+        unlockedLevel = currentLevel + 1;
+        saveProgress();
+    }
+
     const elapsed = getElapsedTime();
     const stars = '⭐'.repeat(starCountFor(steps, currentLevel));
-    document.getElementById('message-icon').textContent = '🎉';
-    document.getElementById('message-title').textContent = '恭喜完成！';
-    document.getElementById('message-text').textContent = `太棒了！用了 ${steps} 步，用时 ${formatTime(elapsed)}！`;
-    document.getElementById('message-stars').textContent = stars;
+    const isLast = currentLevel >= levels.length - 1;
+    const btnNext = document.getElementById('btn-next');
+
+    document.getElementById('message-icon').textContent = isLast && !isDemo ? '🎊' : '🎉';
+    document.getElementById('message-title').textContent = isLast && !isDemo ? '全部通关！' : '闯关成功！';
+    document.getElementById('message-text').textContent = isDemo
+        ? '演示完成，正式通关请亲手拼出来哦！'
+        : `太棒了！用了 ${steps} 步，用时 ${formatTime(elapsed)}！`;
+    document.getElementById('message-stars').textContent = isDemo ? '' : stars;
     document.getElementById('message-overlay').classList.add('show');
     
-    if (currentLevel >= levels.length - 1) {
-        document.getElementById('btn-next').textContent = '返回首页';
-        document.getElementById('btn-next').onclick = goHome;
+    if (isLast || isDemo) {
+        btnNext.textContent = '返回首页';
+        btnNext.onclick = goHome;
     } else {
-        document.getElementById('btn-next').textContent = '下一关 →';
-        document.getElementById('btn-next').onclick = nextLevel;
+        btnNext.textContent = '继续冲关 →';
+        btnNext.onclick = nextLevel;
     }
 }
 

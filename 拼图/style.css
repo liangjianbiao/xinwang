@@ -143,6 +143,78 @@ body {
     box-shadow: 0 8px 18px rgba(255, 107, 157, 0.3);
 }
 
+/* ===== 冲关模式：锁定 / 当前关 / 已完成 ===== */
+.rush-tip {
+    font-size: 13px;
+    color: #9A8BB5;
+    margin: -8px 0 14px;
+    text-align: left;
+}
+
+.level-item.locked {
+    background: linear-gradient(135deg, #EFEAF6 0%, #E4E0EE 100%);
+    cursor: not-allowed;
+    box-shadow: inset 0 -3px 0 rgba(120, 110, 150, 0.08);
+}
+
+.level-item.locked:hover {
+    transform: none;
+    box-shadow: inset 0 -3px 0 rgba(120, 110, 150, 0.08);
+}
+
+.level-item .level-lock {
+    font-size: 26px;
+    filter: grayscale(0.4);
+    opacity: 0.75;
+}
+
+.level-item .level-lock-num {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #A79BC0;
+}
+
+.level-item.current {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, #FFD9E8 0%, #C8E9FC 100%);
+    box-shadow: 0 8px 20px rgba(255, 107, 157, 0.35);
+    animation: currentPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes currentPulse {
+    0%, 100% { box-shadow: 0 8px 20px rgba(255, 107, 157, 0.3); }
+    50% { box-shadow: 0 10px 26px rgba(255, 107, 157, 0.55); }
+}
+
+.level-item .level-badge {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--grad-brand, linear-gradient(135deg, #FF6B9D, #C084FC));
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    box-shadow: 0 3px 8px rgba(255, 107, 157, 0.4);
+    z-index: 2;
+}
+
+.level-item.done {
+    border-color: rgba(102, 207, 158, 0.6);
+}
+
+.level-item .level-stars {
+    position: absolute;
+    bottom: 4px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(255, 255, 255, 0.9);
+    z-index: 2;
+}
+
 .level-item img {
     width: 100%;
     height: 100%;
