@@ -542,16 +542,159 @@ function drawBoard() {
 
     const startX = padding + level.start.col * cellSize + cellSize / 2;
     const startY = padding + level.start.row * cellSize + cellSize / 2;
-    ctx.font = Math.floor(cellSize * 0.55) + 'px Arial';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('🧒', startX - cellSize * 0.17, startY + cellSize * 0.12);
+    drawNezha(startX, startY, cellSize);
 
     const endX = padding + level.end.col * cellSize + cellSize / 2;
     const endY = padding + level.end.row * cellSize + cellSize / 2;
-    ctx.fillText('🔪', endX - cellSize * 0.17, endY + cellSize * 0.12);
+    drawWindFireWheels(endX, endY, cellSize);
     
     drawLines();
+}
+
+// 哪吒 Q 版卡通：双丸子头 + 红肚兜 + 额间火焰印
+function drawNezha(cx, cy, s) {
+    const u = s / 40;
+    const headR = 9 * u;
+    const headY = cy - 6 * u;
+
+    ctx.save();
+
+    // 红肚兜
+    ctx.fillStyle = '#E8452C';
+    ctx.beginPath();
+    ctx.moveTo(cx - 4 * u, cy + 2 * u);
+    ctx.lineTo(cx + 4 * u, cy + 2 * u);
+    ctx.quadraticCurveTo(cx + 8.5 * u, cy + 5 * u, cx + 7 * u, cy + 13 * u);
+    ctx.lineTo(cx - 7 * u, cy + 13 * u);
+    ctx.quadraticCurveTo(cx - 8.5 * u, cy + 5 * u, cx - 4 * u, cy + 2 * u);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#FFD166';
+    ctx.lineWidth = 1.5 * u;
+    ctx.stroke();
+
+    // 小手
+    ctx.fillStyle = '#FFDFC0';
+    ctx.beginPath();
+    ctx.arc(cx - 8 * u, cy + 6 * u, 2.4 * u, 0, Math.PI * 2);
+    ctx.arc(cx + 8 * u, cy + 6 * u, 2.4 * u, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 圆脸
+    ctx.fillStyle = '#FFDFC0';
+    ctx.beginPath();
+    ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 头顶头发
+    ctx.fillStyle = '#2B2B3A';
+    ctx.beginPath();
+    ctx.arc(cx, headY - 0.5 * u, headR, Math.PI, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // 双丸子头
+    ctx.beginPath();
+    ctx.arc(cx - headR * 0.82, headY - headR * 0.78, 3.9 * u, 0, Math.PI * 2);
+    ctx.arc(cx + headR * 0.82, headY - headR * 0.78, 3.9 * u, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 红发绳
+    ctx.fillStyle = '#E8452C';
+    ctx.beginPath();
+    ctx.arc(cx - headR * 0.82, headY - headR * 0.42, 1.5 * u, 0, Math.PI * 2);
+    ctx.arc(cx + headR * 0.82, headY - headR * 0.42, 1.5 * u, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 额间火焰印
+    ctx.fillStyle = '#E8452C';
+    ctx.beginPath();
+    ctx.moveTo(cx, headY - 3 * u);
+    ctx.quadraticCurveTo(cx + 1.8 * u, headY - 0.6 * u, cx, headY + 0.6 * u);
+    ctx.quadraticCurveTo(cx - 1.8 * u, headY - 0.6 * u, cx, headY - 3 * u);
+    ctx.fill();
+
+    // 眼睛
+    ctx.fillStyle = '#2A2333';
+    ctx.beginPath();
+    ctx.arc(cx - 3.3 * u, headY + 2.2 * u, 1.25 * u, 0, Math.PI * 2);
+    ctx.arc(cx + 3.3 * u, headY + 2.2 * u, 1.25 * u, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 腮红
+    ctx.fillStyle = 'rgba(255, 120, 140, 0.55)';
+    ctx.beginPath();
+    ctx.arc(cx - 5.2 * u, headY + 4 * u, 1.6 * u, 0, Math.PI * 2);
+    ctx.arc(cx + 5.2 * u, headY + 4 * u, 1.6 * u, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 笑嘴
+    ctx.strokeStyle = '#2A2333';
+    ctx.lineWidth = 1.2 * u;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(cx, headY + 3.6 * u, 2 * u, Math.PI * 0.2, Math.PI * 0.8);
+    ctx.stroke();
+
+    ctx.restore();
+}
+
+// 风火轮：一对金色轮子 + 外圈火舌
+function drawWindFireWheels(cx, cy, s) {
+    const u = s / 40;
+    const r = 6.5 * u;
+    const gap = 8 * u;
+    const wy = cy + 2 * u;
+
+    ctx.save();
+    [-1, 1].forEach(side => {
+        const wx = cx + side * gap;
+
+        // 外圈火舌
+        for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4 + (side > 0 ? 0.2 : 0);
+            const r1 = r + 0.6 * u;
+            const r2 = r + 4 * u;
+            const spread = 0.26;
+            ctx.fillStyle = i % 2 ? '#FF7A2F' : '#FFB03A';
+            ctx.beginPath();
+            ctx.moveTo(wx + Math.cos(a - spread) * r1, wy + Math.sin(a - spread) * r1);
+            ctx.lineTo(wx + Math.cos(a) * r2, wy + Math.sin(a) * r2);
+            ctx.lineTo(wx + Math.cos(a + spread) * r1, wy + Math.sin(a + spread) * r1);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        // 轮体
+        const grad = ctx.createRadialGradient(wx - r * 0.3, wy - r * 0.3, r * 0.1, wx, wy, r);
+        grad.addColorStop(0, '#FFE9A8');
+        grad.addColorStop(1, '#FFB62E');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(wx, wy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#D97A16';
+        ctx.lineWidth = 1.8 * u;
+        ctx.stroke();
+
+        // 轮辐
+        ctx.strokeStyle = '#E08A1E';
+        ctx.lineWidth = 1.3 * u;
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+            const a = i * Math.PI / 3;
+            ctx.moveTo(wx - Math.cos(a) * r * 0.85, wy - Math.sin(a) * r * 0.85);
+            ctx.lineTo(wx + Math.cos(a) * r * 0.85, wy + Math.sin(a) * r * 0.85);
+        }
+        ctx.stroke();
+
+        // 轮心
+        ctx.fillStyle = '#FF6B3D';
+        ctx.beginPath();
+        ctx.arc(wx, wy, 2.1 * u, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.restore();
 }
 
 function drawLines() {
@@ -688,7 +831,7 @@ function nextLevel() {
     } else {
         document.getElementById('message-icon').textContent = '🏆';
         document.getElementById('message-title').textContent = '全部通关！';
-        document.getElementById('message-text').textContent = '太厉害了！哪吒成功找到了所有兵器！';
+        document.getElementById('message-text').textContent = '太厉害了！哪吒收回了所有风火轮！';
         document.getElementById('btn-next').style.display = 'none';
     }
 }
