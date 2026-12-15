@@ -257,6 +257,15 @@ function initGame() {
     setupEventListeners();
     loadBestScores();
     loadLevel(currentLevel);
+
+    // 窗口尺寸变化时重算格子大小（移动端横竖屏切换）
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (gameMap.length) drawBoard();
+        }, 120);
+    });
 }
 
 function setupEventListeners() {
@@ -487,121 +496,296 @@ function updateUI() {
     document.getElementById('best').textContent = bestScores[currentLevel] || '--';
 }
 
-// 绘制木箱风格箱子（圆角主体 + 十字加固带 + 四角铆钉 + 顶部高光）
-// onTarget=false 普通箱子（暖棕橙），onTarget=true 已到位（金黄庆祝）
+// 圆角矩形路径（供箱子、人物等复用）
+function roundRectPath(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+}
+
+// 绘制卡通木板箱：三块横木板 + 左右立柱 + 金属箱扣，立体感更强
+// onTarget=true 时变为金色「已到位」状态并显示星星
 function drawWoodCrate(ctx, px, py, cellSize, onTarget) {
-    const pad = 4;
-    const x = px + pad, y = py + pad;
-    const w = cellSize - pad * 2, h = cellSize - pad * 2;
-    const r = 6; // 圆角半径
+    const pad = cellSize * 0.08;
+    const x = px + pad;
+    const y = py + pad;
+    const w = cellSize - pad * 2;
+    const h = w;
+    const r = cellSize * 0.13;
+    const cx = x + w / 2;
+    const cy = y + h / 2;
+
+    // 配色：[高光, 亮板, 暗板, 立柱/边]
+    const wood = onTarget
+        ? ['#FFF3B8', '#FFD75E', '#F5BE33', '#D89A17']
+        : ['#FFD9A6', '#E8A863', '#C4782F', '#96551F'];
+
     ctx.save();
 
-    // 底格
-    ctx.fillStyle = onTarget ? '#FFF7D6' : '#F7F1FE';
-    ctx.fillRect(px, py, cellSize, cellSize);
-
-    // 圆角矩形路径辅助
-    function roundRectPath(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-    }
-
-    // 已到位时柔光
-    if (onTarget) {
-        ctx.shadowColor = '#FFD76E';
-        ctx.shadowBlur = 10;
-    }
-
-    // 主体渐变
-    const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-    if (onTarget) {
-        grad.addColorStop(0, '#FFE066');
-        grad.addColorStop(0.5, '#FFC24D');
-        grad.addColorStop(1, '#E8941E');
-    } else {
-        grad.addColorStop(0, '#E8A55C');
-        grad.addColorStop(0.5, '#C97A3A');
-        grad.addColorStop(1, '#9E5A24');
-    }
-    ctx.fillStyle = grad;
-    roundRectPath(x, y, w, h, r);
+    // 落影
+    ctx.fillStyle = 'rgba(110, 66, 20, 0.2)';
+    roundRectPath(x + cellSize * 0.035, y + cellSize * 0.085, w, h, r);
     ctx.fill();
-    ctx.shadowBlur = 0;
 
-    // 木纹细节（两条横向浅纹）
-    ctx.strokeStyle = onTarget ? 'rgba(232,148,30,0.28)' : 'rgba(80,40,10,0.22)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x + 3, y + h * 0.38);
-    ctx.lineTo(x + w - 3, y + h * 0.38);
-    ctx.moveTo(x + 3, y + h * 0.66);
-    ctx.lineTo(x + w - 3, y + h * 0.66);
-    ctx.stroke();
+    // 到位柔光
+    if (onTarget) {
+        ctx.shadowColor = 'rgba(255, 209, 102, 0.85)';
+        ctx.shadowBlur = cellSize * 0.26;
+        ctx.fillStyle = wood[1];
+        roundRectPath(x, y, w, h, r);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+    }
 
-    // 十字加固带
-    ctx.strokeStyle = onTarget ? '#C77E1B' : '#6E3D14';
-    ctx.lineWidth = 2.5;
-    // 横带
-    ctx.beginPath();
-    ctx.moveTo(x + 2, y + h / 2);
-    ctx.lineTo(x + w - 2, y + h / 2);
-    ctx.stroke();
-    // 竖带
-    ctx.beginPath();
-    ctx.moveTo(x + w / 2, y + 2);
-    ctx.lineTo(x + w / 2, y + h - 2);
-    ctx.stroke();
+    // 裁剪到圆角内，绘制木板纹理
+    ctx.save();
+    roundRectPath(x, y, w, h, r);
+    ctx.clip();
 
-    // 四角铆钉
-    const rivetR = 2.2;
-    const rivetOff = 5;
-    ctx.fillStyle = onTarget ? '#FFF3C4' : '#FFD9A8';
-    const rivets = [
-        [x + rivetOff, y + rivetOff],
-        [x + w - rivetOff, y + rivetOff],
-        [x + rivetOff, y + h - rivetOff],
-        [x + w - rivetOff, y + h - rivetOff]
-    ];
-    for (const [rx, ry] of rivets) {
+    const grad = ctx.createLinearGradient(x, y, x, y + h);
+    grad.addColorStop(0, wood[0]);
+    grad.addColorStop(0.45, wood[1]);
+    grad.addColorStop(1, wood[3]);
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, w, h);
+
+    // 三块横木板
+    const inner = cellSize * 0.10;
+    const boardH = (h - inner * 2) / 3;
+    for (let i = 0; i < 3; i++) {
+        const by = y + inner + i * boardH;
+        ctx.fillStyle = i % 2 === 0 ? wood[1] : wood[2];
+        ctx.fillRect(x, by, w, boardH - cellSize * 0.02);
+
+        // 木纹
+        ctx.strokeStyle = 'rgba(96, 54, 16, 0.18)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(rx, ry, rivetR, 0, Math.PI * 2);
+        ctx.moveTo(x + w * 0.14, by + boardH * 0.52);
+        ctx.lineTo(x + w * 0.86, by + boardH * 0.52);
+        ctx.stroke();
+
+        // 板缝暗线
+        ctx.fillStyle = 'rgba(90, 50, 14, 0.28)';
+        ctx.fillRect(x, by + boardH - cellSize * 0.024, w, cellSize * 0.016);
+    }
+
+    // 左右立柱
+    ctx.fillStyle = wood[3];
+    ctx.fillRect(x, y, cellSize * 0.085, h);
+    ctx.fillRect(x + w - cellSize * 0.085, y, cellSize * 0.085, h);
+
+    // 内侧柔和阴影，增加厚度
+    const innerShadow = ctx.createLinearGradient(x, y, x + w, y);
+    innerShadow.addColorStop(0, 'rgba(90, 50, 14, 0.22)');
+    innerShadow.addColorStop(0.12, 'rgba(90, 50, 14, 0)');
+    innerShadow.addColorStop(0.88, 'rgba(90, 50, 14, 0)');
+    innerShadow.addColorStop(1, 'rgba(90, 50, 14, 0.22)');
+    ctx.fillStyle = innerShadow;
+    ctx.fillRect(x, y, w, h);
+
+    // 顶部高光
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    roundRectPath(x + w * 0.1, y + h * 0.045, w * 0.8, h * 0.1, h * 0.05);
+    ctx.fill();
+
+    ctx.restore();
+
+    // 外框
+    ctx.strokeStyle = onTarget ? '#C98212' : '#7E4A1C';
+    ctx.lineWidth = Math.max(2, cellSize * 0.055);
+    roundRectPath(x, y, w, h, r);
+    ctx.stroke();
+
+    if (onTarget) {
+        // 中央白色星星
+        const R = cellSize * 0.15;
+        const r2 = R * 0.46;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+            const a1 = -Math.PI / 2 + i * Math.PI * 2 / 5;
+            const a2 = a1 + Math.PI / 5;
+            ctx.lineTo(cx + Math.cos(a1) * R, cy + Math.sin(a1) * R);
+            ctx.lineTo(cx + Math.cos(a2) * r2, cy + Math.sin(a2) * r2);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(200, 130, 20, 0.55)';
+        ctx.lineWidth = Math.max(1, cellSize * 0.02);
+        ctx.stroke();
+    } else {
+        // 金属箱扣
+        const kw = cellSize * 0.16;
+        const kh = cellSize * 0.13;
+        ctx.fillStyle = '#F3E2C4';
+        roundRectPath(cx - kw / 2, cy - kh / 2, kw, kh, cellSize * 0.025);
+        ctx.fill();
+        ctx.strokeStyle = '#8A5A24';
+        ctx.lineWidth = Math.max(1, cellSize * 0.025);
+        ctx.stroke();
+        // 扣孔
+        ctx.fillStyle = 'rgba(110, 66, 20, 0.65)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, cellSize * 0.028, 0, Math.PI * 2);
         ctx.fill();
     }
 
-    // 顶部高光条
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
-    roundRectPath(x + 3, y + 2.5, w - 6, 3, 1.5);
+    ctx.restore();
+}
+
+// 绘制马卡龙卡通小人：呆毛 + 圆头笑脸 + 背带裤身体 + 小手小脚
+function drawPlayer(cx, cy, cell) {
+    const u = cell / 40;
+    const headR = 7.4 * u;
+    const headY = cy - 6.5 * u;
+    const bodyW = 13 * u;
+    const bodyH = 12.5 * u;
+    const bodyTop = cy - 0.5 * u;
+
+    ctx.save();
+
+    // 影子
+    ctx.fillStyle = 'rgba(74, 82, 120, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 16.4 * u, 9.5 * u, 3.2 * u, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // 已到位：白色对勾
-    if (onTarget) {
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2.4;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        const cx = x + w / 2, cy = y + h / 2;
-        ctx.beginPath();
-        ctx.moveTo(cx - 5, cy);
-        ctx.lineTo(cx - 1, cy + 4);
-        ctx.lineTo(cx + 6, cy - 4);
-        ctx.stroke();
-    }
+    // 双腿
+    ctx.fillStyle = '#3E5A8C';
+    roundRectPath(cx - 5 * u, cy + 9.5 * u, 4 * u, 5.5 * u, 2 * u);
+    ctx.fill();
+    roundRectPath(cx + 1 * u, cy + 9.5 * u, 4 * u, 5.5 * u, 2 * u);
+    ctx.fill();
+
+    // 双脚
+    ctx.fillStyle = '#2C4468';
+    roundRectPath(cx - 5.6 * u, cy + 13.4 * u, 5.2 * u, 3 * u, 1.5 * u);
+    ctx.fill();
+    roundRectPath(cx + 0.4 * u, cy + 13.4 * u, 5.2 * u, 3 * u, 1.5 * u);
+    ctx.fill();
+
+    // 身体（暖黄背带裤）
+    const bodyGrad = ctx.createLinearGradient(cx, bodyTop, cx, bodyTop + bodyH);
+    bodyGrad.addColorStop(0, '#FFD166');
+    bodyGrad.addColorStop(1, '#F0A93C');
+    ctx.fillStyle = bodyGrad;
+    roundRectPath(cx - bodyW / 2, bodyTop, bodyW, bodyH, 3.5 * u);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.lineWidth = 1.3 * u;
+    ctx.stroke();
+
+    // 背带
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1.6 * u;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - 3.6 * u, bodyTop + 1 * u);
+    ctx.lineTo(cx - 1.8 * u, bodyTop + bodyH * 0.66);
+    ctx.moveTo(cx + 3.6 * u, bodyTop + 1 * u);
+    ctx.lineTo(cx + 1.8 * u, bodyTop + bodyH * 0.66);
+    ctx.stroke();
+
+    // 腰带
+    ctx.fillStyle = '#E08A2E';
+    ctx.fillRect(cx - bodyW / 2 + 1 * u, bodyTop + bodyH * 0.72, bodyW - 2 * u, 1.8 * u);
+
+    // 小手
+    ctx.fillStyle = '#FFD7B5';
+    ctx.beginPath();
+    ctx.arc(cx - bodyW / 2 - 1.2 * u, bodyTop + bodyH * 0.45, 2.9 * u, 0, Math.PI * 2);
+    ctx.arc(cx + bodyW / 2 + 1.2 * u, bodyTop + bodyH * 0.45, 2.9 * u, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.lineWidth = 1.1 * u;
+    ctx.stroke();
+
+    // 脑袋（天蓝渐变）
+    const headGrad = ctx.createRadialGradient(
+        cx - headR * 0.35, headY - headR * 0.4, headR * 0.15,
+        cx, headY, headR
+    );
+    headGrad.addColorStop(0, '#8FE3FF');
+    headGrad.addColorStop(1, '#4AA8DC');
+    ctx.fillStyle = headGrad;
+    ctx.beginPath();
+    ctx.arc(cx, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2 * u;
+    ctx.stroke();
+
+    // 呆毛
+    ctx.strokeStyle = '#59B6E4';
+    ctx.lineWidth = 1.8 * u;
+    ctx.beginPath();
+    ctx.moveTo(cx - 0.5 * u, headY - headR - 0.4 * u);
+    ctx.quadraticCurveTo(cx + 1.2 * u, headY - headR - 3 * u, cx + 3 * u, headY - headR - 1.4 * u);
+    ctx.stroke();
+
+    // 腮红
+    ctx.fillStyle = 'rgba(255, 138, 168, 0.6)';
+    ctx.beginPath();
+    ctx.arc(cx - headR * 0.62, headY + headR * 0.3, headR * 0.24, 0, Math.PI * 2);
+    ctx.arc(cx + headR * 0.62, headY + headR * 0.3, headR * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 眼睛
+    const eyeDX = headR * 0.38;
+    ctx.fillStyle = '#23324C';
+    ctx.beginPath();
+    ctx.arc(cx - eyeDX, headY + headR * 0.02, headR * 0.17, 0, Math.PI * 2);
+    ctx.arc(cx + eyeDX, headY + headR * 0.02, headR * 0.17, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 眼神高光
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(cx - eyeDX - headR * 0.05, headY - headR * 0.05, headR * 0.06, 0, Math.PI * 2);
+    ctx.arc(cx + eyeDX - headR * 0.05, headY - headR * 0.05, headR * 0.06, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 笑嘴
+    ctx.strokeStyle = '#23324C';
+    ctx.lineWidth = 1.4 * u;
+    ctx.beginPath();
+    ctx.arc(cx, headY + headR * 0.16, headR * 0.34, Math.PI * 0.18, Math.PI * 0.82);
+    ctx.stroke();
+
     ctx.restore();
+}
+
+function computeCellSize(level) {
+    const boardEl = document.querySelector('.game-board');
+    const availW = boardEl && boardEl.clientWidth
+        ? boardEl.clientWidth - 26
+        : Math.min(window.innerWidth - 40, 520);
+    const availH = Math.max(220, window.innerHeight * 0.56);
+    const byW = availW / level.width;
+    const byH = availH / level.height;
+    return Math.max(24, Math.min(46, Math.floor(Math.min(byW, byH))));
 }
 
 function drawBoard() {
     const level = getLevel(currentLevel);
+    cellSize = computeCellSize(level);
+
     const width = level.width * cellSize;
     const height = level.height * cellSize;
-    
-    canvas.width = width;
-    canvas.height = height;
-    
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + 'px';
+    canvas.style.height = height + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
     ctx.fillStyle = '#F7F1FE';
     ctx.fillRect(0, 0, width, height);
     
@@ -634,26 +818,21 @@ function drawBoard() {
                 case '+':
                     ctx.fillStyle = '#FFE9F3';
                     ctx.fillRect(px, py, cellSize, cellSize);
-                    
+
                     if (!(x === playerPos.x && y === playerPos.y)) {
-                        ctx.fillStyle = '#FF8FB3';
+                        const ccx = px + cellSize / 2;
+                        const ccy = py + cellSize / 2;
+                        // 粉色圆环
+                        ctx.strokeStyle = '#FF9EC2';
+                        ctx.lineWidth = Math.max(1.6, cellSize * 0.045);
                         ctx.beginPath();
-                        ctx.arc(px + cellSize/2, py + cellSize/2, cellSize/3, 0, Math.PI * 2);
-                        ctx.fill();
-                        
-                        ctx.fillStyle = '#FFD0E1';
+                        ctx.arc(ccx, ccy, cellSize * 0.26, 0, Math.PI * 2);
+                        ctx.stroke();
+                        // 圆心小红点
+                        ctx.fillStyle = '#FF7FAE';
                         ctx.beginPath();
-                        ctx.arc(px + cellSize/2, py + cellSize/2, cellSize/5, 0, Math.PI * 2);
+                        ctx.arc(ccx, ccy, cellSize * 0.08, 0, Math.PI * 2);
                         ctx.fill();
-                        
-                        ctx.shadowColor = '#FF8FB3';
-                        ctx.shadowBlur = 8;
-                        ctx.fillStyle = '#F06292';
-                        ctx.font = 'bold 16px Arial';
-                        ctx.textAlign = 'center';
-                        ctx.textBaseline = 'middle';
-                        ctx.fillText('★', px + cellSize/2, py + cellSize/2);
-                        ctx.shadowBlur = 0;
                     }
                     break;
                 case '$':
@@ -673,80 +852,11 @@ function drawBoard() {
         }
     }
     
-    const px = playerPos.x * cellSize + cellSize / 2;
-    const py = playerPos.y * cellSize + cellSize / 2;
-    
-    // === 马卡龙卡通小人（纯 Canvas 绘制） ===
-    const headR = cellSize * 0.35;            // 脑袋半径 ≈ 14px
-    const eyeR = headR * 0.18;                 // 瞳孔半径
-    const eyeOffX = headR * 0.38;              // 眼睛水平偏移
-    const eyeOffY = headR * 0.12;              // 眼睛垂直偏移
-    const cheekR = headR * 0.18;               // 腮红半径
+    const pcx = playerPos.x * cellSize + cellSize / 2;
+    const pcy = playerPos.y * cellSize + cellSize / 2;
 
-    ctx.save();
-    // 柔阴影
-    ctx.shadowColor = 'rgba(91, 184, 238, 0.45)';
-    ctx.shadowBlur = 8;
-    ctx.shadowOffsetY = 3;
-
-    // 天蓝渐变圆头
-    const headGrad = ctx.createRadialGradient(px - headR * 0.3, py - headR * 0.35, headR * 0.1, px, py, headR);
-    headGrad.addColorStop(0, '#7ED8F8');
-    headGrad.addColorStop(1, '#4AA7D8');
-    ctx.fillStyle = headGrad;
-    ctx.beginPath();
-    ctx.arc(px, py, headR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 白色描边
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 2.2;
-    ctx.strokeStyle = '#FFFFFF';
-    ctx.stroke();
-
-    // 高光小月牙
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    ctx.beginPath();
-    ctx.arc(px - headR * 0.35, py - headR * 0.4, headR * 0.28, Math.PI * 1.1, Math.PI * 1.7);
-    ctx.lineWidth = headR * 0.14;
-    ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-    ctx.stroke();
-
-    // 粉色腮红
-    ctx.fillStyle = 'rgba(255,143,179,0.55)';
-    ctx.beginPath();
-    ctx.arc(px - headR * 0.55, py + headR * 0.12, cheekR, 0, Math.PI * 2);
-    ctx.arc(px + headR * 0.55, py + headR * 0.12, cheekR, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 白眼球
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(px - eyeOffX, py - eyeOffY, eyeR * 1.5, 0, Math.PI * 2);
-    ctx.arc(px + eyeOffX, py - eyeOffY, eyeR * 1.5, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 黑色瞳孔（带高光）
-    ctx.fillStyle = '#2A3C5A';
-    ctx.beginPath();
-    ctx.arc(px - eyeOffX + 1, py - eyeOffY, eyeR, 0, Math.PI * 2);
-    ctx.arc(px + eyeOffX + 1, py - eyeOffY, eyeR, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.beginPath();
-    ctx.arc(px - eyeOffX + 1 - eyeR * 0.35, py - eyeOffY - eyeR * 0.3, eyeR * 0.35, 0, Math.PI * 2);
-    ctx.arc(px + eyeOffX + 1 - eyeR * 0.35, py - eyeOffY - eyeR * 0.3, eyeR * 0.35, 0, Math.PI * 2);
-    ctx.fill();
-
-    // 弯弯笑嘴
-    ctx.strokeStyle = '#2A3C5A';
-    ctx.lineWidth = 1.6;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(px, py + headR * 0.05, headR * 0.4, Math.PI * 0.15, Math.PI * 0.85);
-    ctx.stroke();
-
-    ctx.restore();
+    // 卡通小人（圆头 + 背带裤 + 小手小脚）
+    drawPlayer(pcx, pcy, cellSize);
 }
 
 function showHint() {
