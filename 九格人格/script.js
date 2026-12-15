@@ -467,3 +467,358 @@ document.getElementById('btn-restart').addEventListener('click', () => {
     if (window.GameAudio) GameAudio.sfx('click');
     showPage('welcome-page');
 });
+
+/* ===== 九型人格首页卡通头像（Canvas 矢量绘制） ===== */
+function drawPersonalityFace(canvas, type) {
+    const S = 128;
+    canvas.width = S;
+    canvas.height = S;
+    const c = canvas.getContext('2d');
+    const cx = 64, cy = 70, R = 38;
+
+    const circle = (x, y, r, col) => {
+        c.fillStyle = col;
+        c.beginPath();
+        c.arc(x, y, r, 0, Math.PI * 2);
+        c.fill();
+    };
+    const arcLine = (x, y, r, a1, a2, col, w) => {
+        c.strokeStyle = col;
+        c.lineWidth = w;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.arc(x, y, r, a1, a2);
+        c.stroke();
+    };
+    const rr = (x, y, w, h, r, col) => {
+        c.fillStyle = col;
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+        c.fill();
+    };
+    const star = (x, y, r, col) => {
+        c.fillStyle = col;
+        c.beginPath();
+        for (let i = 0; i < 5; i++) {
+            const a1 = -Math.PI / 2 + i * Math.PI * 2 / 5;
+            const a2 = a1 + Math.PI / 5;
+            c.lineTo(x + Math.cos(a1) * r, y + Math.sin(a1) * r);
+            c.lineTo(x + Math.cos(a2) * r * 0.45, y + Math.sin(a2) * r * 0.45);
+        }
+        c.closePath();
+        c.fill();
+    };
+    // 默认五官：眼睛 / 腮红 / 微笑
+    const eyes = (col) => { circle(cx - 13, cy - 2, 4.2, col || '#3A2E3F'); circle(cx + 13, cy - 2, 4.2, col || '#3A2E3F'); };
+    const blush = () => {
+        c.fillStyle = 'rgba(255,138,168,0.5)';
+        c.beginPath();
+        c.ellipse(cx - 23, cy + 9, 6, 4, 0, 0, Math.PI * 2);
+        c.ellipse(cx + 23, cy + 9, 6, 4, 0, 0, Math.PI * 2);
+        c.fill();
+    };
+    const smile = () => arcLine(cx, cy + 8, 8, Math.PI * 0.15, Math.PI * 0.85, '#8A4B3A', 2.6);
+
+    // 脸
+    circle(cx, cy, R, '#FFE3CC');
+
+    switch (type) {
+        case 1: { // 完美主义者：整齐棕发 + 方框眼镜 + 对勾徽章
+            c.fillStyle = '#6B4A33';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 2, cy - 8, 8, 20, 3, '#6B4A33');
+            rr(cx + R - 6, cy - 8, 8, 20, 3, '#6B4A33');
+            eyes();
+            // 方框眼镜
+            c.strokeStyle = '#3A2E3F';
+            c.lineWidth = 2.6;
+            c.strokeRect(cx - 23, cy - 11, 20, 16);
+            c.strokeRect(cx + 3, cy - 11, 20, 16);
+            c.beginPath();
+            c.moveTo(cx - 3, cy - 4);
+            c.lineTo(cx + 3, cy - 4);
+            c.stroke();
+            blush();
+            // 认真平直嘴
+            c.strokeStyle = '#8A4B3A';
+            c.lineWidth = 2.6;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(cx - 6, cy + 16);
+            c.lineTo(cx + 6, cy + 16);
+            c.stroke();
+            // 对勾徽章
+            circle(cx + 34, cy - 36, 12, '#66CF9E');
+            c.strokeStyle = '#fff';
+            c.lineWidth = 3;
+            c.beginPath();
+            c.moveTo(cx + 28, cy - 36);
+            c.lineTo(cx + 32, cy - 31);
+            c.lineTo(cx + 40, cy - 41);
+            c.stroke();
+            break;
+        }
+        case 2: { // 助人者：粉发 + 弯月笑眼 + 头顶爱心
+            c.fillStyle = '#FF9BB8';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 3, cy - 8, 11, 34, 5, '#FF9BB8');
+            rr(cx + R - 8, cy - 8, 11, 34, 5, '#FF9BB8');
+            // 弯月笑眼
+            arcLine(cx - 13, cy, 6, Math.PI * 1.12, Math.PI * 1.88, '#3A2E3F', 3);
+            arcLine(cx + 13, cy, 6, Math.PI * 1.12, Math.PI * 1.88, '#3A2E3F', 3);
+            blush();
+            arcLine(cx, cy + 8, 9, Math.PI * 0.1, Math.PI * 0.9, '#8A4B3A', 3);
+            // 头顶爱心
+            c.fillStyle = '#FF5C8A';
+            c.beginPath();
+            c.moveTo(cx, cy - 36);
+            c.bezierCurveTo(cx - 14, cy - 48, cx - 12, cy - 62, cx - 2, cy - 58);
+            c.bezierCurveTo(cx, cy - 57, cx, cy - 56, cx, cy - 55);
+            c.bezierCurveTo(cx, cy - 56, cx, cy - 57, cx + 2, cy - 58);
+            c.bezierCurveTo(cx + 12, cy - 62, cx + 14, cy - 48, cx, cy - 36);
+            c.fill();
+            break;
+        }
+        case 3: { // 成就者：金色短发 + 自信笑 + 金牌
+            c.fillStyle = '#F2B84B';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 2, cy - 8, 8, 16, 3, '#F2B84B');
+            rr(cx + R - 6, cy - 8, 8, 16, 3, '#F2B84B');
+            eyes();
+            circle(cx - 14.2, cy - 3.4, 1.4, '#fff');
+            circle(cx + 11.8, cy - 3.4, 1.4, '#fff');
+            blush();
+            arcLine(cx, cy + 8, 9, Math.PI * 0.1, Math.PI * 0.9, '#8A4B3A', 3);
+            // 金牌与绶带
+            c.fillStyle = '#E8563F';
+            c.beginPath();
+            c.moveTo(cx - 11, cy + 28);
+            c.lineTo(cx + 11, cy + 28);
+            c.lineTo(cx + 5, cy + 40);
+            c.lineTo(cx - 5, cy + 40);
+            c.closePath();
+            c.fill();
+            circle(cx, cy + 42, 11, '#FFC94D');
+            circle(cx, cy + 42, 7.5, '#FFE9A8');
+            star(cx, cy + 42, 5.5, '#E09A17');
+            break;
+        }
+        case 4: { // 艺术型：紫色贝雷帽 + wink + 画笔
+            // 贝雷帽（斜戴）
+            c.save();
+            c.translate(cx - 4, cy - 30);
+            c.rotate(-0.18);
+            c.fillStyle = '#9B7BD8';
+            c.beginPath();
+            c.ellipse(0, 0, 38, 18, 0, 0, Math.PI * 2);
+            c.fill();
+            c.restore();
+            rr(cx - 8, cy - 56, 5, 10, 2, '#7C5BB8');
+            eyes();
+            // wink：右眼改成弯线
+            c.fillStyle = '#FFE3CC';
+            c.beginPath();
+            c.arc(cx + 13, cy - 2, 6, 0, Math.PI * 2);
+            c.fill();
+            arcLine(cx + 13, cy - 1, 5, Math.PI * 0.15, Math.PI * 0.85, '#3A2E3F', 3);
+            blush();
+            smile();
+            // 画笔
+            c.save();
+            c.translate(cx + 36, cy + 18);
+            c.rotate(0.5);
+            rr(-3, -18, 6, 26, 3, '#C98A4B');
+            c.fillStyle = '#8E6BC8';
+            c.beginPath();
+            c.moveTo(-4, -18);
+            c.lineTo(4, -18);
+            c.lineTo(0, -30);
+            c.closePath();
+            c.fill();
+            c.restore();
+            break;
+        }
+        case 5: { // 智慧型：深蓝发 + 圆眼镜 + 书本
+            c.fillStyle = '#3F4E7A';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 2, cy - 8, 8, 20, 3, '#3F4E7A');
+            rr(cx + R - 6, cy - 8, 8, 20, 3, '#3F4E7A');
+            eyes();
+            // 圆眼镜
+            c.strokeStyle = '#3A2E3F';
+            c.lineWidth = 2.6;
+            c.beginPath();
+            c.arc(cx - 13, cy - 2, 10, 0, Math.PI * 2);
+            c.arc(cx + 13, cy - 2, 10, 0, Math.PI * 2);
+            c.moveTo(cx - 3, cy - 2);
+            c.lineTo(cx + 3, cy - 2);
+            c.stroke();
+            blush();
+            smile();
+            // 书本
+            c.fillStyle = '#5B8DEF';
+            rr(cx - 22, cy + 32, 44, 20, 3, '#5B8DEF');
+            c.fillStyle = '#fff';
+            rr(cx - 19, cy + 34, 17, 16, 2, '#FFFFFF');
+            rr(cx + 2, cy + 34, 17, 16, 2, '#FFFFFF');
+            c.strokeStyle = '#B9C8E8';
+            c.lineWidth = 1.4;
+            c.beginPath();
+            for (let i = 0; i < 3; i++) {
+                c.moveTo(cx - 16, cy + 38 + i * 4);
+                c.lineTo(cx - 5, cy + 38 + i * 4);
+                c.moveTo(cx + 5, cy + 38 + i * 4);
+                c.lineTo(cx + 16, cy + 38 + i * 4);
+            }
+            c.stroke();
+            break;
+        }
+        case 6: { // 忠诚型：浅棕发 + 温和笑 + 盾牌
+            c.fillStyle = '#B07B4F';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 2, cy - 8, 8, 22, 3, '#B07B4F');
+            rr(cx + R - 6, cy - 8, 8, 22, 3, '#B07B4F');
+            eyes();
+            blush();
+            smile();
+            // 盾牌
+            const sx = cx + 28, sy = cy + 22;
+            c.fillStyle = '#5B8DEF';
+            c.beginPath();
+            c.moveTo(sx - 13, sy - 12);
+            c.lineTo(sx + 13, sy - 12);
+            c.lineTo(sx + 13, sy + 2);
+            c.quadraticCurveTo(sx + 13, sy + 14, sx, sy + 20);
+            c.quadraticCurveTo(sx - 13, sy + 14, sx - 13, sy + 2);
+            c.closePath();
+            c.fill();
+            c.strokeStyle = '#fff';
+            c.lineWidth = 2.6;
+            c.beginPath();
+            c.moveTo(sx - 5, sy + 1);
+            c.lineTo(sx - 1, sy + 6);
+            c.lineTo(sx + 6, sy - 4);
+            c.stroke();
+            break;
+        }
+        case 7: { // 活跃型：橙色蓬松发 + 大笑 + 星星
+            const hair = '#FF8A3D';
+            circle(cx - 22, cy - 26, 15, hair);
+            circle(cx + 22, cy - 26, 15, hair);
+            circle(cx, cy - 32, 20, hair);
+            circle(cx - 10, cy - 36, 14, hair);
+            circle(cx + 10, cy - 36, 14, hair);
+            // 笑眼
+            arcLine(cx - 13, cy, 6, Math.PI * 1.12, Math.PI * 1.88, '#3A2E3F', 3);
+            arcLine(cx + 13, cy, 6, Math.PI * 1.12, Math.PI * 1.88, '#3A2E3F', 3);
+            blush();
+            // 张嘴大笑
+            c.fillStyle = '#8A4B3A';
+            c.beginPath();
+            c.arc(cx, cy + 8, 10, 0, Math.PI);
+            c.closePath();
+            c.fill();
+            c.fillStyle = '#FF8FA3';
+            c.beginPath();
+            c.ellipse(cx, cy + 15, 5, 3.4, 0, 0, Math.PI * 2);
+            c.fill();
+            star(cx - 38, cy - 40, 9, '#FFC94D');
+            star(cx + 40, cy - 26, 7, '#FF9BB8');
+            break;
+        }
+        case 8: { // 领袖型：红发 + 浓眉 + 金冠
+            c.fillStyle = '#E24A3C';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 2, cy - 8, 8, 18, 3, '#E24A3C');
+            rr(cx + R - 6, cy - 8, 8, 18, 3, '#E24A3C');
+            // 浓眉
+            c.strokeStyle = '#8C2A20';
+            c.lineWidth = 4;
+            c.lineCap = 'round';
+            c.beginPath();
+            c.moveTo(cx - 20, cy - 13);
+            c.lineTo(cx - 7, cy - 10);
+            c.moveTo(cx + 20, cy - 13);
+            c.lineTo(cx + 7, cy - 10);
+            c.stroke();
+            eyes();
+            blush();
+            // 坚定嘴
+            arcLine(cx, cy + 10, 7, Math.PI * 0.2, Math.PI * 0.8, '#8A4B3A', 2.8);
+            // 金冠
+            c.fillStyle = '#FFC94D';
+            c.beginPath();
+            c.moveTo(cx - 24, cy - 36);
+            c.lineTo(cx - 24, cy - 54);
+            c.lineTo(cx - 12, cy - 44);
+            c.lineTo(cx, cy - 58);
+            c.lineTo(cx + 12, cy - 44);
+            c.lineTo(cx + 24, cy - 54);
+            c.lineTo(cx + 24, cy - 36);
+            c.closePath();
+            c.fill();
+            circle(cx, cy - 42, 3, '#FF6B8A');
+            break;
+        }
+        case 9: { // 和平型：浅绿发 + 闭眼安详 + 橄榄枝
+            c.fillStyle = '#7FC8A9';
+            c.beginPath();
+            c.arc(cx, cy - 6, R + 2, Math.PI, 0);
+            c.closePath();
+            c.fill();
+            rr(cx - R - 3, cy - 8, 11, 30, 5, '#7FC8A9');
+            rr(cx + R - 8, cy - 8, 11, 30, 5, '#7FC8A9');
+            // 闭眼（向下弯）
+            arcLine(cx - 13, cy - 4, 6, Math.PI * 0.15, Math.PI * 0.85, '#3A2E3F', 3);
+            arcLine(cx + 13, cy - 4, 6, Math.PI * 0.15, Math.PI * 0.85, '#3A2E3F', 3);
+            blush();
+            smile();
+            // 橄榄枝
+            c.strokeStyle = '#5FA97F';
+            c.lineWidth = 2.4;
+            c.beginPath();
+            c.moveTo(cx + 26, cy + 34);
+            c.quadraticCurveTo(cx + 40, cy + 20, cx + 40, cy + 2);
+            c.stroke();
+            c.fillStyle = '#7FC8A9';
+            [[32, 26, -0.6], [40, 16, 0], [38, 6, 0.6]].forEach(([dx, dy, rot]) => {
+                c.save();
+                c.translate(cx + dx, cy + dy);
+                c.rotate(rot);
+                c.beginPath();
+                c.ellipse(0, 0, 7, 3.4, 0, 0, Math.PI * 2);
+                c.fill();
+                c.restore();
+            });
+            break;
+        }
+    }
+}
+
+// 首页九宫格卡通头像
+document.querySelectorAll('.personality-face').forEach(cv => {
+    drawPersonalityFace(cv, parseInt(cv.dataset.type, 10));
+});
