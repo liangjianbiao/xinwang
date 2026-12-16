@@ -123,6 +123,7 @@ ballVx: 0, ballVy: 0,
 timeLeft: 60,
 timer: null,
 accelX: 0, accelY:0,
+tiltX: 0, tiltY: 0,
 maze: [],
 startPos: {x:0,y:0},
 endPos: {x:0,y:0},
@@ -360,16 +361,14 @@ function loadLevel(lv){
   spawnMazeItems();
 }
 
+// 传感器回调只记录目标倾角：不同设备上报频率差异很大，
+// 若在这里做平滑，会让小球速度随设备而忽快忽慢
 window.addEventListener('deviceorientation', (e)=>{
   if(!gameState.isPlaying || gameState.isPaused) return;
   const gamma = e.gamma || 0;
   const beta = e.beta || 0;
-  let tiltX = gamma / 90;
-  let tiltY = beta / 90;
-  tiltX = Math.max(-1, Math.min(1, tiltX));
-  tiltY = Math.max(-1, Math.min(1, tiltY));
-  gameState.accelX += (tiltX - gameState.accelX) * CONFIG.smoothFactor;
-  gameState.accelY += (tiltY - gameState.accelY) * CONFIG.smoothFactor;
+  gameState.tiltX = Math.max(-1, Math.min(1, gamma / 90));
+  gameState.tiltY = Math.max(-1, Math.min(1, beta / 90));
 });
 
 function checkWallCollision(x,y,r){
@@ -421,7 +420,9 @@ function triggerItemEffect(type){
       break;
     case "teleport":
       gameState.ballX = gameState.endPos.x * CONFIG.cellSize + CONFIG.cellSize/2;
-      gameState.ballY = gameState.endPos.y * CONFIG.cellSize/2;
+      gameState.ballY = gameState.endPos.y * CONFIG.cellSize + CONFIG.cellSize/2;
+      gameState.ballVx = 0;
+      gameState.ballVy = 0;
       break;
   }
 }
@@ -452,24 +453,62 @@ function checkWin(){
   return dist < CONFIG.ballRadius;
 }
 
-function gameUpdate(){
+/* ===== 主循环：按真实时间步长推进，速度不再受屏幕刷新率/传感器频率影响 ===== */
+let rafId = null;
+let lastTs = 0;
+const MAX_DT = 0.05;
+
+function startLoop(){
+  stopLoop();
+  lastTs = 0;
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function stopLoop(){
+  if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+}
+
+function gameLoop(ts){
+  rafId = null;
   if(!gameState.isPlaying || gameState.isPaused) return;
-  if(gameState.activeBuff.slow > 0) gameState.activeBuff.slow--;
-  if(gameState.activeBuff.ghost > 0) gameState.activeBuff.ghost--;
+  if(!lastTs) lastTs = ts;
+  let dt = (ts - lastTs) / 1000;
+  lastTs = ts;
+  if(!(dt > 0)) dt = 1 / 60;
+  dt = Math.min(dt, MAX_DT);
+  gameUpdate(dt);
+  if(!gameState.isPlaying || gameState.isPaused) return;
+  rafId = requestAnimationFrame(gameLoop);
+}
+
+function gameUpdate(dt){
+  const f = dt * 60; // 归一化到 60fps 的帧数，物理参数沿用原值
+  if(gameState.activeBuff.slow > 0){
+    gameState.activeBuff.slow = Math.max(0, gameState.activeBuff.slow - f);
+  }
+  if(gameState.activeBuff.ghost > 0){
+    gameState.activeBuff.ghost = Math.max(0, gameState.activeBuff.ghost - f);
+  }
   checkItemPickup();
+
+  // 倾角平滑同样按 dt 计算
+  const smoothK = 1 - Math.pow(1 - CONFIG.smoothFactor, f);
+  gameState.accelX += (gameState.tiltX - gameState.accelX) * smoothK;
+  gameState.accelY += (gameState.tiltY - gameState.accelY) * smoothK;
 
   let fx = gameState.accelX;
   let fy = gameState.accelY;
   const mag = Math.sqrt(fx*fx + fy*fy);
   if(mag < CONFIG.deadZone){ fx=0; fy=0; }
 
-  gameState.ballVx += fx * CONFIG.forceScale;
-  gameState.ballVy += fy * CONFIG.forceScale;
+  gameState.ballVx += fx * CONFIG.forceScale * f;
+  gameState.ballVy += fy * CONFIG.forceScale * f;
 
   let friction = 0.98;
   if(gameState.activeBuff.slow > 0) friction = 0.9;
-  gameState.ballVx *= friction;
-  gameState.ballVy *= friction;
+  const frictionF = Math.pow(friction, f);
+  gameState.ballVx *= frictionF;
+  gameState.ballVy *= frictionF;
 
   const maxSpeed = CONFIG.cellSize * 0.9;
   const speed = Math.sqrt(gameState.ballVx * gameState.ballVx + gameState.ballVy * gameState.ballVy);
@@ -481,8 +520,8 @@ function gameUpdate(){
   const isGhostMode = gameState.activeBuff.ghost > 0;
   
   if(isGhostMode){
-    gameState.ballX += gameState.ballVx;
-    gameState.ballY += gameState.ballVy;
+    gameState.ballX += gameState.ballVx * f;
+    gameState.ballY += gameState.ballVy * f;
     
     if(gameState.ballX < CONFIG.ballRadius) gameState.ballX = CONFIG.ballRadius;
     if(gameState.ballY < CONFIG.ballRadius) gameState.ballY = CONFIG.ballRadius;
@@ -494,8 +533,8 @@ function gameUpdate(){
     }
   }else{
     const subStep = CONFIG.cellSize / 2;
-    const dx = gameState.ballVx;
-    const dy = gameState.ballVy;
+    const dx = gameState.ballVx * f;
+    const dy = gameState.ballVy * f;
     const totalDist = Math.sqrt(dx * dx + dy * dy);
      
     if(totalDist > 0){
@@ -527,11 +566,88 @@ function gameUpdate(){
     gameWin();
     return;
   }
-  render();
-  requestAnimationFrame(gameUpdate);
+  render(dt);
 }
 
-function render(){
+/* ===== 道具外观：形状 + 图标 + 边框三重区分 ===== */
+const ITEM_LOOK = {
+  coin:        { icon: '¥',  shape: 'circle',  ring: 'solid'  },
+  timeAdd:     { icon: '⏳', shape: 'circle',  ring: 'solid'  },
+  slow:        { icon: '🐢', shape: 'circle',  ring: 'dashed' },
+  ghost:       { icon: '👻', shape: 'circle',  ring: 'dashed' },
+  doubleScore: { icon: '×2', shape: 'diamond', ring: 'solid'  },
+  teleport:    { icon: '🌀', shape: 'circle',  ring: 'dashed' }
+};
+
+function itemPath(cx, cy, r, shape){
+  ctx.beginPath();
+  if(shape === 'diamond'){
+    ctx.moveTo(cx, cy - r);
+    ctx.lineTo(cx + r, cy);
+    ctx.lineTo(cx, cy + r);
+    ctx.lineTo(cx - r, cy);
+    ctx.closePath();
+  }else{
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+  }
+}
+
+function drawItem(item, ox, oy){
+  const cfg = CONFIG.itemTypes[item.type];
+  const look = ITEM_LOOK[item.type] || { icon: '?', shape: 'circle', ring: 'solid' };
+  const cx = ox + item.x;
+  const cy = oy + item.y + Math.sin(item.tick) * 2.5;
+  const r = CONFIG.itemRadius;
+
+  ctx.save();
+
+  // 白色底盘，保证在深色地面上也能看清
+  ctx.beginPath();
+  ctx.arc(cx, cy, r + 2.5, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fill();
+
+  // 道具本体
+  ctx.shadowColor = 'rgba(90,60,120,0.3)';
+  ctx.shadowBlur = 6;
+  ctx.shadowOffsetY = 2;
+  itemPath(cx, cy, r, look.shape);
+  ctx.fillStyle = cfg.color;
+  ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+  ctx.shadowOffsetY = 0;
+
+  // 边框：持续型道具用旋转虚线，瞬时道具用实线
+  ctx.strokeStyle = '#FFFFFF';
+  ctx.lineWidth = 2;
+  if(look.ring === 'dashed'){
+    ctx.setLineDash([3, 3]);
+    ctx.lineDashOffset = -item.tick * 4;
+  }
+  itemPath(cx, cy, r, look.shape);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 图标
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  if(item.type === 'coin'){
+    ctx.fillStyle = '#8A5A12';
+    ctx.font = 'bold 15px system-ui, sans-serif';
+  }else if(item.type === 'doubleScore'){
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 12px system-ui, sans-serif';
+  }else{
+    ctx.font = '13px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  }
+  ctx.fillText(look.icon, cx, cy + 1);
+
+  ctx.restore();
+}
+
+function render(dt){
+  const stepDt = dt || 1 / 60;
   ctx.clearRect(0,0,canvas.width,canvas.height);
   const maze = gameState.maze;
   const offsetX = (canvas.width - maze[0].length * CONFIG.cellSize)/2;
@@ -550,16 +666,8 @@ function render(){
   }
   gameState.items.forEach(item=>{
     if(item.collected) return;
-    item.tick += 0.08;
-    const floatY = Math.sin(item.tick) * 3;
-    const cfg = CONFIG.itemTypes[item.type];
-    ctx.beginPath();
-    ctx.arc(offsetX + item.x, offsetY + item.y + floatY, CONFIG.itemRadius,0,Math.PI*2);
-    ctx.fillStyle = cfg.color;
-    ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    item.tick += stepDt * 4;
+    drawItem(item, offsetX, offsetY);
   })
   ctx.beginPath();
   ctx.arc(offsetX + gameState.ballX, offsetY + gameState.ballY, CONFIG.ballRadius,0,Math.PI*2);
@@ -672,7 +780,7 @@ async function startGame(lv){
   gameState.isPaused = false;
   BGM.start();
   startTimer();
-  gameUpdate();
+  startLoop();
 }
 
 const GAME_URL = window.location.href;
@@ -773,21 +881,24 @@ savePosterBtn.onclick = ()=>{
 shareGameBtn.onclick = ()=> openSharePanel(false);
 shareScoreBtn.onclick = ()=> openSharePanel(true);
 
-wx.ready(function(){
-  wx.updateAppMessageShareData({
-    title: "重力迷宫小球",
-    desc: SHARE_TEXT_NORMAL,
-    link: GAME_URL,
-    imgUrl: "",
-    success: function () {}
+// 微信 JSSDK 可能加载失败，做存在性判断，避免后续按钮绑定被中断
+if(window.wx && typeof wx.ready === 'function'){
+  wx.ready(function(){
+    wx.updateAppMessageShareData({
+      title: "重力迷宫小球",
+      desc: SHARE_TEXT_NORMAL,
+      link: GAME_URL,
+      imgUrl: "",
+      success: function () {}
+    });
+    wx.updateTimelineShareData({
+      title: "重力迷宫小球",
+      link: GAME_URL,
+      imgUrl: "",
+      success: function () {}
+    });
   });
-  wx.updateTimelineShareData({
-    title: "重力迷宫小球",
-    link: GAME_URL,
-    imgUrl: "",
-    success: function () {}
-  });
-});
+}
 
 document.getElementById('startBtn').onclick = ()=>startGame(1);
 document.getElementById('levelSelectBtn').onclick = ()=>{
@@ -803,6 +914,7 @@ document.querySelectorAll('.level-btn').forEach(btn=>{
 });
 pauseBtn.onclick = ()=>{
   gameState.isPaused = true;
+  stopLoop();
   pausePanel.classList.remove('hidden');
   BGM.pause();
 };
@@ -810,7 +922,7 @@ document.getElementById('resumeBtn').onclick = ()=>{
   gameState.isPaused = false;
   pausePanel.classList.add('hidden');
   BGM.resume();
-  gameUpdate();
+  startLoop();
 };
 document.getElementById('resetBtn').onclick = ()=>{
   pausePanel.classList.add('hidden');
