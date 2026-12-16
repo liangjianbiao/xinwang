@@ -191,10 +191,25 @@ let keyListenerAdded = false;
 let canvasEventsAdded = false;
 let mobileEventsAdded = false;
 let lastMoveSfx = 0;
+let renderLoopStarted = false;
+let stairHighlightUntil = 0;
+let stairHighlightDir = null;
+
+// 每层地图只生成一次，上下楼往返时保留已开的门、已杀的怪、已捡的道具
+const floorMaps = [];
+
+function getFloorMap(idx) {
+    if (!floorMaps[idx]) floorMaps[idx] = floors[idx].map.map(row => [...row]);
+    return floorMaps[idx];
+}
 
 function initGame() {
     canvas = document.getElementById('game-canvas');
     ctx = canvas.getContext('2d');
+
+    floorMaps.length = 0;
+    stairHighlightUntil = 0;
+    stairHighlightDir = null;
 
     player.x = floors[0].spawn.x;
     player.y = floors[0].spawn.y;
@@ -218,6 +233,23 @@ function initGame() {
     setupCanvasClick();
 
     draw();
+    startRenderLoop();
+}
+
+// 楼梯需要呼吸式闪动，用长期渲染循环驱动重绘
+function startRenderLoop() {
+    if (renderLoopStarted) return;
+    renderLoopStarted = true;
+    let lastTs = 0;
+    const frame = (ts) => {
+        // 限制约 30fps，只为驱动楼梯呼吸效果，避免无谓耗电
+        if (ts - lastTs > 33) {
+            lastTs = ts;
+            draw();
+        }
+        requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
 }
 
 function setupMobileControls() {
@@ -317,10 +349,13 @@ function handleCanvasInteraction(cx, cy) {
 function loadFloor(floorIdx) {
     player.floor = floorIdx;
     const floor = floors[floorIdx];
-    gameMap = floor.map.map(row => [...row]);
+    gameMap = getFloorMap(floorIdx);
 
     player.x = floor.spawn.x;
     player.y = floor.spawn.y;
+
+    stairHighlightDir = null;
+    stairHighlightUntil = 0;
 
     updateFloorButtons();
     showInfo(`你来到了 ${floor.name}`);
@@ -328,49 +363,79 @@ function loadFloor(floorIdx) {
 
 function updateFloorButtons() {
     const container = document.getElementById('floor-buttons');
+    const infoEl = document.getElementById('stairs-info');
     const floor = floors[player.floor];
+    if (!container) return;
     container.innerHTML = '';
+
+    const atUp = !!floor.stairsUp && player.x === floor.stairsUp.x && player.y === floor.stairsUp.y;
+    const atDown = !!floor.stairsDown && player.x === floor.stairsDown.x && player.y === floor.stairsDown.y;
 
     if (player.floor > 0 && floor.stairsUp) {
         const btnUp = document.createElement('button');
-        btnUp.className = 'floor-btn';
+        btnUp.className = 'floor-btn' + (atUp ? ' active' : '');
         btnUp.innerHTML = '<i class="fas fa-arrow-up"></i> 上楼';
-        btnUp.onclick = () => useStairs('up');
+        btnUp.onclick = () => travelStairs('up');
         container.appendChild(btnUp);
     }
 
     if (player.floor < floors.length - 1 && floor.stairsDown) {
         const btnDown = document.createElement('button');
-        btnDown.className = 'floor-btn';
+        btnDown.className = 'floor-btn' + (atDown ? ' active' : '');
         btnDown.innerHTML = '<i class="fas fa-arrow-down"></i> 下楼';
-        btnDown.onclick = () => useStairs('down');
+        btnDown.onclick = () => travelStairs('down');
         container.appendChild(btnDown);
+    }
+
+    if (infoEl) {
+        const lines = [];
+        if (floor.stairsUp) {
+            lines.push(`<span class="stairs-line up">⬆ 上楼口 第 ${floor.stairsUp.y + 1} 行 · 第 ${floor.stairsUp.x + 1} 列</span>`);
+        }
+        if (floor.stairsDown) {
+            lines.push(`<span class="stairs-line down">⬇ 下楼口 第 ${floor.stairsDown.y + 1} 行 · 第 ${floor.stairsDown.x + 1} 列</span>`);
+        }
+        if (!lines.length) lines.push('<span class="stairs-line">本层没有楼梯</span>');
+        infoEl.innerHTML = lines.join('');
     }
 }
 
-function useStairs(dir) {
+// 上下楼统一入口：站在楼梯口才生效，否则指出楼梯坐标并让它闪一下
+function travelStairs(dir) {
+    if (gameOver) return false;
     const floor = floors[player.floor];
     const pos = dir === 'up' ? floor.stairsUp : floor.stairsDown;
-    if (!pos) return;
+    if (!pos) return false;
 
-    if (player.x === pos.x && player.y === pos.y) {
-        const nextFloor = dir === 'up' ? player.floor - 1 : player.floor + 1;
-        loadFloor(nextFloor);
-
-        // 玩家出现在新楼层的对面楼梯口
-        const newFloor = floors[nextFloor];
-        if (dir === 'up' && newFloor.stairsDown) {
-            player.x = newFloor.stairsDown.x;
-            player.y = newFloor.stairsDown.y;
-        } else if (dir === 'down' && newFloor.stairsUp) {
-            player.x = newFloor.stairsUp.x;
-            player.y = newFloor.stairsUp.y;
-        }
-
+    if (player.x !== pos.x || player.y !== pos.y) {
+        stairHighlightDir = dir;
+        stairHighlightUntil = performance.now() + 2400;
+        showInfo(`${dir === 'up' ? '⬆ 上楼口' : '⬇ 下楼口'}在 第 ${pos.y + 1} 行 · 第 ${pos.x + 1} 列，跟着闪光的箭头走过去`);
+        if (window.GameAudio) GameAudio.sfx('tap');
         draw();
-    } else {
-        showInfo('需要走到楼梯口才能上下楼');
+        return false;
     }
+
+    const nextFloor = dir === 'up' ? player.floor - 1 : player.floor + 1;
+    if (nextFloor < 0 || nextFloor >= floors.length) return false;
+    enterFloor(nextFloor, dir);
+    return true;
+}
+
+function enterFloor(idx, dir) {
+    loadFloor(idx);
+    const nf = floors[idx];
+    // 从对面楼梯口进场：下楼后用上一层的上行口，上楼后用上一层的下行口
+    const arrive = dir === 'up' ? nf.stairsDown : nf.stairsUp;
+    if (arrive) {
+        player.x = arrive.x;
+        player.y = arrive.y;
+    }
+    if (window.GameAudio) GameAudio.sfx('gate');
+    updateStats();
+    draw();
+    checkGameState();
+    showInfo(`${dir === 'up' ? '⬆ 上到' : '⬇ 下到'} ${nf.name}，你正站在${dir === 'up' ? '下行' : '上行'}楼梯口`);
 }
 
 function handleKeyDown(e) {
@@ -442,10 +507,9 @@ function movePlayer(dx, dy) {
     player.y = ny;
     if (window.GameAudio && Date.now() - lastMoveSfx > 150) { lastMoveSfx = Date.now(); GameAudio.sfx('move'); }
 
-    if (tile === TILE.STAIRS_UP) {
-        useStairs('up');
-    } else if (tile === TILE.STAIRS_DOWN) {
-        useStairs('down');
+    if (tile === TILE.STAIRS_UP || tile === TILE.STAIRS_DOWN) {
+        // 踩到楼梯格即换层，换层后不再执行后续的本层结算
+        if (travelStairs(tile === TILE.STAIRS_UP ? 'up' : 'down')) return;
     }
 
     checkNearbyMonsters();
@@ -599,6 +663,7 @@ function updateStats() {
     document.getElementById('key-yellow').textContent = player.yellowKeys;
     document.getElementById('key-blue').textContent = player.blueKeys;
     document.getElementById('floor-display').textContent = floors[player.floor].name;
+    updateFloorButtons();
 }
 
 function draw() {
@@ -623,7 +688,44 @@ function draw() {
         }
     }
 
+    drawStairGuides(offsetX, offsetY, tileSize);
     drawPlayer(offsetX + player.x * tileSize, offsetY + player.y * tileSize, tileSize);
+}
+
+// 楼梯呼吸式描边 + 被询问时的强提示光圈，解决“楼梯位置不明显”
+function drawStairGuides(ox, oy, size) {
+    const floor = floors[player.floor];
+    if (!floor) return;
+    const now = performance.now();
+    const pulse = (Math.sin(now / 300) + 1) / 2;
+
+    const marks = [];
+    if (floor.stairsDown) marks.push({ pos: floor.stairsDown, dir: 'down', rgb: '56,182,228' });
+    if (floor.stairsUp) marks.push({ pos: floor.stairsUp, dir: 'up', rgb: '255,164,61' });
+
+    for (const m of marks) {
+        const px = ox + m.pos.x * size;
+        const py = oy + m.pos.y * size;
+        const isHinted = stairHighlightDir === m.dir && now < stairHighlightUntil;
+
+        ctx.save();
+        ctx.lineWidth = isHinted ? 4 : 2.5;
+        ctx.strokeStyle = `rgba(${m.rgb},${0.35 + 0.45 * pulse})`;
+        ctx.strokeRect(px + 2, py + 2, size - 4, size - 4);
+
+        if (isHinted) {
+            const r = 0.5 + 0.5 * Math.sin(now / 130);
+            ctx.strokeStyle = `rgba(${m.rgb},${0.45 + 0.55 * r})`;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(px - 3, py - 3, size + 6, size + 6);
+            ctx.fillStyle = `rgba(${m.rgb},${0.75 + 0.25 * r})`;
+            ctx.font = `bold ${Math.round(size * 0.42)}px 'PingFang SC', sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText(m.dir === 'down' ? '⬇' : '⬆', px + size / 2, py - 1 - 4 * r);
+        }
+        ctx.restore();
+    }
 }
 
 function drawTile(x, y, tile, ox, oy, size) {
@@ -682,41 +784,11 @@ function drawTile(x, y, tile, ox, oy, size) {
             break;
 
         case TILE.STAIRS_UP:
-            ctx.fillStyle = C.wallDark;
-            ctx.fillRect(px, py, size, size);
-            ctx.fillStyle = C.wallLine;
-            ctx.beginPath();
-            ctx.moveTo(px + size/2, py + 4);
-            ctx.lineTo(px + size - 4, py + size/2);
-            ctx.lineTo(px + 4, py + size/2);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = C.grayText;
-            ctx.beginPath();
-            ctx.moveTo(px + 4, py + size/2);
-            ctx.lineTo(px + size - 4, py + size/2);
-            ctx.lineTo(px + size/2, py + size - 4);
-            ctx.closePath();
-            ctx.fill();
+            drawStairsTile(px, py, size, 'up');
             break;
 
         case TILE.STAIRS_DOWN:
-            ctx.fillStyle = C.wallDark;
-            ctx.fillRect(px, py, size, size);
-            ctx.fillStyle = C.wallMid;
-            ctx.beginPath();
-            ctx.moveTo(px + 4, py + size/2);
-            ctx.lineTo(px + size - 4, py + size/2);
-            ctx.lineTo(px + size/2, py + size - 4);
-            ctx.closePath();
-            ctx.fill();
-            ctx.fillStyle = C.wallDark;
-            ctx.beginPath();
-            ctx.moveTo(px + size/2, py + size - 4);
-            ctx.lineTo(px + size - 4, py + size/2);
-            ctx.lineTo(px + 4, py + size/2);
-            ctx.closePath();
-            ctx.fill();
+            drawStairsTile(px, py, size, 'down');
             break;
 
         case TILE.RED_KEY:
@@ -748,6 +820,55 @@ function drawTile(x, y, tile, ox, oy, size) {
             }
             break;
     }
+}
+
+function drawStairsTile(px, py, size, dir) {
+    const isDown = dir === 'down';
+    const accent     = isDown ? '#38B6E4' : '#FFA43D';
+    const accentLite = isDown ? '#C6ECFB' : '#FFE3C2';
+    const accentDeep = isDown ? '#1B7EA8' : '#C2661A';
+    const cx = px + size / 2;
+
+    ctx.fillStyle = accent;
+    ctx.fillRect(px, py, size, size);
+    ctx.fillStyle = accentLite;
+    ctx.fillRect(px + 3, py + 3, size - 6, size - 6);
+
+    // 台阶条纹
+    ctx.save();
+    ctx.fillStyle = isDown ? 'rgba(27,126,168,0.16)' : 'rgba(194,102,26,0.16)';
+    const stepH = (size - 10) / 3;
+    for (let i = 0; i < 3; i++) {
+        const w = (size - 10) * (isDown ? (1 - i * 0.2) : (0.6 + i * 0.2));
+        ctx.fillRect(px + 5 + ((size - 10) - w) / 2, py + 5 + i * stepH, w, stepH - 2);
+    }
+    ctx.restore();
+
+    // 中央粗箭头
+    ctx.save();
+    ctx.fillStyle = accentDeep;
+    ctx.beginPath();
+    if (isDown) {
+        ctx.moveTo(cx - size * 0.19, py + size * 0.30);
+        ctx.lineTo(cx + size * 0.19, py + size * 0.30);
+        ctx.lineTo(cx, py + size * 0.63);
+    } else {
+        ctx.moveTo(cx - size * 0.19, py + size * 0.63);
+        ctx.lineTo(cx + size * 0.19, py + size * 0.63);
+        ctx.lineTo(cx, py + size * 0.30);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 左上角“上/下”字样
+    ctx.save();
+    ctx.fillStyle = accentDeep;
+    ctx.font = `bold ${Math.round(size * 0.24)}px 'PingFang SC', 'Microsoft YaHei', sans-serif`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(isDown ? '下' : '上', px + 3.5, py + 2.5);
+    ctx.restore();
 }
 
 function drawKey(px, py, size, type) {
@@ -1026,8 +1147,7 @@ function drawPlayer(px, py, size) {
 function restartGame() {
     if (window.GameAudio) { GameAudio.unlock(); GameAudio.startBgm(); }
     hideModal();
-    canvasEventsAdded = false;
-    mobileEventsAdded = false;
+    // 事件监听绑定在常驻节点上，重开时不能再绑一次，否则一次操作会触发两次
     initGame();
 }
 

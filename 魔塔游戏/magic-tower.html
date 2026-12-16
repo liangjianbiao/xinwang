@@ -64,12 +64,13 @@
                 <div class="floor-panel">
                     <h3>🏢 当前楼层</h3>
                     <div class="floor-display" id="floor-display">第 1 层</div>
+                    <div class="stairs-info" id="stairs-info"></div>
                     <div class="floor-buttons" id="floor-buttons"></div>
                 </div>
 
                 <div class="info-panel" id="info-panel">
                     <h3>💡 提示</h3>
-                    <p id="info-text">使用方向键或WASD移动。走到怪物旁自动战斗，走到门前自动用钥匙。</p>
+                    <p id="info-text">使用方向键或WASD移动。踩到楼梯格会自动上下楼；也可以走到楼梯口后点右侧「上楼 / 下楼」。</p>
                 </div>
             </div>
 
@@ -78,6 +79,8 @@
                 <div class="controls-hint">
                     <span><i class="fas fa-keyboard"></i> 方向键/WASD 移动</span>
                     <span><i class="fas fa-mobile-alt"></i> 点击地图移动</span>
+                    <span class="legend-down"><i class="fas fa-arrow-down"></i> 蓝色「下」= 下楼</span>
+                    <span class="legend-up"><i class="fas fa-arrow-up"></i> 橙色「上」= 上楼</span>
                 </div>
             </div>
         </div>

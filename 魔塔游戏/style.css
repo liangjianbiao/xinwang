@@ -207,6 +207,54 @@ body {
     gap: 8px;
 }
 
+.stairs-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 10px;
+}
+
+.stairs-line {
+    font-size: 0.78em;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 10px;
+    background: #F7F2FF;
+    color: var(--text-muted);
+}
+
+.stairs-line.down {
+    background: linear-gradient(135deg, #E3F6FE 0%, #C9ECFB 100%);
+    color: #1B7EA8;
+}
+
+.stairs-line.up {
+    background: linear-gradient(135deg, #FFF3E2 0%, #FFE4C4 100%);
+    color: #C2661A;
+}
+
+.floor-btn.active {
+    background: linear-gradient(135deg, #FFE9F3 0%, #E9F5FF 100%);
+    border-color: #FF9EC4;
+    color: var(--berry);
+    animation: floorBtnPulse 1.4s ease-in-out infinite;
+}
+
+@keyframes floorBtnPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 157, 0.45); }
+    50% { box-shadow: 0 0 0 6px rgba(255, 107, 157, 0); }
+}
+
+.legend-down {
+    color: #1B7EA8 !important;
+    border-color: #C9ECFB !important;
+}
+
+.legend-up {
+    color: #C2661A !important;
+    border-color: #FFE4C4 !important;
+}
+
 .floor-btn {
     flex: 1;
     background: #FFFFFF;
