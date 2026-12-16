@@ -84,7 +84,20 @@
 }
 #boardCanvas:active { cursor: grabbing; }
 
-.board-hint { text-align: center; font-size: 12px; color: #9988aa; margin-top: 10px; }
+.board-hint {
+    text-align: center;
+    font-size: 12px;
+    color: #9988aa;
+    margin-top: 10px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    transition: color 0.2s, background 0.2s;
+}
+.board-hint.warn {
+    color: #d8345f;
+    font-weight: 700;
+    background: #ffe4ec;
+}
 
 .controls { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 

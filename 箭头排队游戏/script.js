@@ -138,7 +138,8 @@
         selectedArrowId: null,
         cellSize: 0,
         boardPx: 0,
-        animating: false
+        animating: false,
+        preview: null
     };
 
     const boardCanvas = document.getElementById('boardCanvas');
@@ -353,6 +354,32 @@
             drawArrow(ctx, x, y, cs * 0.42, a.dir, a.color, onTarget);
         }
 
+        // 按下/拖动时的落点预览：虚线框标出每个箭头将到达的格子
+        if (state.preview && state.preview.moves.length) {
+            const pm = state.preview;
+            ctx.save();
+            ctx.setLineDash([6, 4]);
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255,111,145,0.9)';
+            for (const m of pm.moves) {
+                ctx.beginPath();
+                ctx.roundRect(m.toCol * cs + 6, m.toRow * cs + 6, cs - 12, cs - 12, 10);
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 被推的箭头在落点处画一个半透明幽灵箭头，提前展示最终朝向
+            const headMove = pm.moves.find(m => m.id === pm.id);
+            if (headMove) {
+                const headArrow = state.arrows.find(a => a.id === pm.id);
+                ctx.save();
+                ctx.globalAlpha = 0.45;
+                drawArrow(ctx, headMove.toCol * cs + cs / 2, headMove.toRow * cs + cs / 2,
+                    cs * 0.42, pm.dirKey, headArrow ? headArrow.color : 'pink', false);
+                ctx.restore();
+            }
+        }
+
         if (state.selectedArrowId !== null) {
             const a = state.arrows.find(a => a.id === state.selectedArrowId);
             if (a && a.row >= 0) {
@@ -534,14 +561,28 @@
     }
 
     let dragArrowId = null;
-    let dragStartCell = null;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragDir = null;
+    const TAP_SLOP = 16; // 位移小于该值视为“点一下”，沿箭头自身朝向推
 
     boardCanvas.addEventListener('mousedown', onDown);
     boardCanvas.addEventListener('mousemove', onMove);
     window.addEventListener('mouseup', onUp);
-    boardCanvas.addEventListener('touchstart', onDown, { passive: true });
-    boardCanvas.addEventListener('touchmove', onMove, { passive: true });
+    boardCanvas.addEventListener('touchstart', onDown);
+    boardCanvas.addEventListener('touchmove', onMove);
     boardCanvas.addEventListener('touchend', onUp);
+
+    // 把“按下点到当前点”的位移换算成方向：位移太小就沿用箭头原本的朝向
+    function resolveDir(dx, dy, fallbackDir) {
+        if (Math.sqrt(dx * dx + dy * dy) < TAP_SLOP) return fallbackDir;
+        if (Math.abs(dx) > Math.abs(dy)) return dx > 0 ? 'right' : 'left';
+        return dy > 0 ? 'down' : 'up';
+    }
+
+    function refreshPreview(a, dirKey) {
+        state.preview = { id: a.id, dirKey, moves: computePushMoves(a.id, dirKey) };
+    }
 
     function onDown(ev) {
         if (!state.playing || state.animating) return;
@@ -552,45 +593,58 @@
         const a = arrowAt(cell.row, cell.col);
         if (!a) {
             state.selectedArrowId = null;
+            state.preview = null;
             draw();
             return;
         }
         dragArrowId = a.id;
+        dragStartX = x;
+        dragStartY = y;
+        dragDir = null;
         if (window.GameAudio) GameAudio.sfx('tap');
-        dragStartCell = { row: a.row, col: a.col };
         state.selectedArrowId = a.id;
+        refreshPreview(a, a.dir);
         draw();
     }
 
     function onMove(ev) {
         if (dragArrowId === null || state.animating) return;
         ev.preventDefault && ev.preventDefault();
+        const a = state.arrows.find(a => a.id === dragArrowId);
+        if (!a) return;
+        const { x, y } = eventPos(ev);
+        const dirKey = resolveDir(x - dragStartX, y - dragStartY, a.dir);
+        if (dirKey === dragDir) return;
+        dragDir = dirKey;
+        refreshPreview(a, dirKey);
+        draw();
     }
 
     function onUp(ev) {
         if (dragArrowId === null) return;
-        if (state.animating) { dragArrowId = null; return; }
-
         const a = state.arrows.find(a => a.id === dragArrowId);
-        if (!a) { dragArrowId = null; return; }
+        dragArrowId = null;
+        state.preview = null;
 
-        const { x, y } = eventPos(ev);
-        const dx = x - (dragStartCell.col * state.cellSize + state.cellSize/2);
-        const dy = y - (dragStartCell.row * state.cellSize + state.cellSize/2);
-        const dist = Math.sqrt(dx*dx + dy*dy);
-
-        let dirKey;
-        if (dist > 10) {
-            if (Math.abs(dx) > Math.abs(dy)) dirKey = dx > 0 ? 'right' : 'left';
-            else dirKey = dy > 0 ? 'down' : 'up';
-        } else {
-            dirKey = a.dir;
+        if (!a || state.animating) {
+            dragDir = null;
+            draw();
+            return;
         }
+
+        // 手指没移动（纯点击）时，再按释放点兜底判断一次方向
+        let dirKey = dragDir;
+        if (!dirKey) {
+            const { x, y } = eventPos(ev);
+            dirKey = resolveDir(x - dragStartX, y - dragStartY, a.dir);
+        }
+        dragDir = null;
 
         const moves = computePushMoves(a.id, dirKey);
         if (moves.length === 0) {
             if (window.GameAudio) GameAudio.sfx('error');
-            dragArrowId = null;
+            flashHint('🚫 这个方向被挡住了，试试拖住箭头换一个方向');
+            draw();
             return;
         }
         if (window.GameAudio) GameAudio.sfx('clear');
@@ -618,8 +672,20 @@
                 showModal('modalWin');
             }
         });
+    }
 
-        dragArrowId = null;
+    let hintTimer = null;
+    function flashHint(msg) {
+        const el = document.getElementById('boardHint');
+        if (!el) return;
+        if (!el.dataset.orig) el.dataset.orig = el.textContent;
+        el.textContent = msg;
+        el.classList.add('warn');
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => {
+            el.textContent = el.dataset.orig;
+            el.classList.remove('warn');
+        }, 1800);
     }
 
     function animateMoves(moves, dirKey, onDone) {
