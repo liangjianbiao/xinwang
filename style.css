@@ -945,147 +945,225 @@ footer {
 
 /* 页面标题 */
 .page-header {
-    background: var(--grad-hero);
-    color: white;
+    background: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
+    color: #2B3044;
     text-align: center;
-    padding: 120px 20px 60px;
+    padding: 120px 20px 80px;
     margin-top: 70px;
+    position: relative;
+    overflow: hidden;
+}
+
+.page-header::before,
+.page-header::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.page-header::before {
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(255,179,198,0.55) 0%, rgba(255,179,198,0) 70%);
+    top: -60px; left: -40px;
+}
+.page-header::after {
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(139,124,240,0.35) 0%, rgba(139,124,240,0) 70%);
+    bottom: -80px; right: -60px;
 }
 
 .page-header h1 {
     font-size: 3rem;
-    font-weight: 800;
+    font-weight: 900;
     margin-bottom: 15px;
+    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 50%, #38B6E4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 4px;
 }
 
 .page-header p {
     font-size: 1.2rem;
-    opacity: 0.92;
+    color: #6B5B8A;
+    font-weight: 600;
 }
 
-/* 心理测试页面 */
+/* 心理测试页面 —— 卡通主题 */
 .test-categories {
-    padding: 50px 20px;
-    background: var(--paper);
+    padding: 60px 20px;
+    background: linear-gradient(180deg, #FFFDF7 0%, #F7F2FF 100%);
+    position: relative;
 }
+.test-categories::before {
+    content: '✨';
+    position: absolute; top: 16px; left: 6%; font-size: 28px; opacity: 0.5;
+    animation: floatY 3.6s ease-in-out infinite;
+}
+.test-categories::after {
+    content: '🌸';
+    position: absolute; bottom: 16px; right: 8%; font-size: 28px; opacity: 0.5;
+    animation: floatY 4.2s ease-in-out infinite reverse;
+}
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
 .category-tabs {
     display: flex;
-    gap: 15px;
+    gap: 12px;
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 40px;
+    margin-bottom: 44px;
 }
 
 .category-tab {
-    padding: 12px 30px;
-    border: 2px solid var(--primary);
-    background: white;
-    color: var(--primary-deep);
-    border-radius: var(--radius-pill);
+    padding: 11px 24px;
+    border: 2px solid #FFE3EE;
+    background: #FFFFFF;
+    color: #D8345F;
+    border-radius: 999px;
     cursor: pointer;
-    font-size: 1rem;
-    font-weight: 600;
-    transition: all var(--dur) ease;
+    font-size: 0.95rem;
+    font-weight: 700;
+    transition: all 0.25s ease;
+    box-shadow: 0 2px 0 rgba(216, 52, 95, 0.08);
+}
+.category-tab::before {
+    content: '🎈 ';
+    font-size: 0.8em;
 }
 
-.category-tab:hover,
+.category-tab:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(216, 52, 95, 0.2);
+}
 .category-tab.active {
-    background: var(--grad-brand);
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
     border-color: transparent;
-    color: white;
-    box-shadow: 0 6px 16px rgba(91, 91, 214, 0.32);
+    color: #2B3044;
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.15), 0 10px 24px rgba(139, 92, 246, 0.22);
+    transform: translateY(-2px);
 }
 
 .tests-list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 26px;
 }
 
 .test-item {
-    background: var(--paper);
-    padding: 25px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-card);
+    background: #FFFFFF;
+    padding: 22px;
+    border: 2px solid #FFE3EE;
+    border-radius: 28px;
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.08), 0 14px 30px rgba(43, 48, 68, 0.08);
     display: flex;
-    gap: 20px;
+    gap: 18px;
     align-items: center;
-    transition: all var(--dur) ease;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s;
+    position: relative;
+    overflow: hidden;
 }
+/* 每种卡片淡色描边 */
+.test-item#mbti       { border-color: #C6DEFF; box-shadow: 0 4px 0 rgba(92,145,224,0.12), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#enneagram  { border-color: #FFE3C2; box-shadow: 0 4px 0 rgba(240,140,31,0.12), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#love       { border-color: #FFD6E4; box-shadow: 0 4px 0 rgba(232,90,138,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#career     { border-color: #D0F0D8; box-shadow: 0 4px 0 rgba(38,169,124,0.12), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#eq         { border-color: #C6ECFB; box-shadow: 0 4px 0 rgba(46,155,214,0.12), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#color      { border-color: #E3D0FF; box-shadow: 0 4px 0 rgba(139,92,246,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#dream      { border-color: #E4D5FA; box-shadow: 0 4px 0 rgba(100,116,139,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#stress     { border-color: #FFD3CB; box-shadow: 0 4px 0 rgba(239,83,80,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#rizhu      { border-color: #FFE9A2; box-shadow: 0 4px 0 rgba(242,153,74,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#persona16  { border-color: #C6ECFB; box-shadow: 0 4px 0 rgba(74,144,226,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#ocean      { border-color: #C6ECFB; box-shadow: 0 4px 0 rgba(62,123,214,0.14), 0 14px 30px rgba(43,48,68,0.08); }
+.test-item#tarot      { border-color: #E3D0FF; box-shadow: 0 4px 0 rgba(124,92,191,0.14), 0 14px 30px rgba(43,48,68,0.08); }
 
 .test-item:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-card-hover);
-    border-color: rgba(91, 91, 214, 0.35);
+    transform: translateY(-5px) rotate(-0.3deg);
 }
 
 .test-item .test-icon {
-    width: 70px;
-    height: 70px;
-    border-radius: 20px;
+    width: 110px;
+    height: 110px;
+    border-radius: 28px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.8rem;
-    color: white;
     flex-shrink: 0;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(43, 48, 68, 0.18);
+    background: #FFFDF7;
+    border: 3px solid #FFE3EE;
+    position: relative;
+}
+.test-item .test-icon.cartoon-frame {
+    padding: 4px;
+    overflow: hidden;
+}
+.test-item .test-icon.cartoon-frame canvas {
+    width: 100%;
+    height: 100%;
 }
 
-.mbti-icon { background: var(--grad-brand); }
-.enneagram-icon { background: var(--grad-dawn); }
-.love-icon { background: var(--grad-berry); }
-.career-icon { background: var(--grad-calm); }
-.eq-icon { background: var(--grad-sky); }
-.color-icon { background: var(--grad-violet); }
-.dream-icon { background: var(--grad-slate); }
-.stress-icon { background: var(--grad-coral); }
-.rizhu-icon { background: var(--grad-gold); }
-.persona16-icon { background: var(--grad-cyan); }
-.ocean-icon { background: var(--grad-blue); }
-.tarot-icon { background: var(--grad-plum); }
+/* 每种卡片的图标底色调 */
+.test-item#mbti      .test-icon { background: #EFF5FF; border-color: #C6DEFF; }
+.test-item#enneagram .test-icon { background: #FFF3E2; border-color: #FFE3C2; }
+.test-item#love      .test-icon { background: #FFE3EE; border-color: #FFD6E4; }
+.test-item#career    .test-icon { background: #E6F7EC; border-color: #D0F0D8; }
+.test-item#eq        .test-icon { background: #E3F6FE; border-color: #C6ECFB; }
+.test-item#color     .test-icon { background: #F3ECFD; border-color: #E3D0FF; }
+.test-item#dream     .test-icon { background: #EDE4FB; border-color: #E4D5FA; }
+.test-item#stress    .test-icon { background: #FFE9E3; border-color: #FFD3CB; }
+.test-item#rizhu     .test-icon { background: #FFF8DF; border-color: #FFE9A2; }
+.test-item#persona16 .test-icon { background: #E3F6FE; border-color: #C6ECFB; }
+.test-item#ocean     .test-icon { background: #E3F6FE; border-color: #C6ECFB; }
+.test-item#tarot     .test-icon { background: #F3ECFD; border-color: #E3D0FF; }
 
 .test-info h3 {
-    font-size: 1.2rem;
-    margin-bottom: 8px;
-    color: var(--ink);
+    font-size: 1.15rem;
+    margin-bottom: 6px;
+    color: #2B3044;
+    font-weight: 800;
 }
 
 .test-info p {
-    color: var(--text-muted);
-    font-size: 0.9rem;
+    color: #8A90A6;
+    font-size: 0.88rem;
     margin-bottom: 10px;
+    line-height: 1.55;
 }
 
 .test-meta {
     display: flex;
-    gap: 15px;
-    font-size: 0.85rem;
-    color: var(--text-muted);
+    gap: 14px;
+    font-size: 0.82rem;
+    color: #B59D68;
+    font-weight: 600;
 }
+.test-meta i { margin-right: 4px; color: #E85A8A; }
 
 .start-test-btn {
-    padding: 10px 25px;
-    background: var(--grad-brand);
-    color: white;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
+    color: #2B3044;
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: 999px;
     cursor: pointer;
-    font-weight: 600;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -2px 6px rgba(35, 28, 120, 0.22), 0 6px 16px rgba(91, 91, 214, 0.38);
-    transition: all var(--dur) ease;
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: all 0.25s ease;
+    box-shadow: 0 3px 0 rgba(216,52,95,0.22), 0 6px 14px rgba(139,92,246,0.25);
+    letter-spacing: 1px;
+    flex-shrink: 0;
+    align-self: center;
 }
 
 .start-test-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -2px 6px rgba(35, 28, 120, 0.22), 0 10px 24px rgba(91, 91, 214, 0.46);
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 5px 0 rgba(216,52,95,0.22), 0 12px 26px rgba(139,92,246,0.35);
 }
 
 .start-test-btn:active {
-    transform: translateY(0);
-    box-shadow: inset 0 2px 6px rgba(35, 28, 120, 0.28), 0 3px 8px rgba(91, 91, 214, 0.35);
+    transform: translateY(1px) scale(0.99);
+    box-shadow: 0 1px 0 rgba(216,52,95,0.22), 0 3px 8px rgba(139,92,246,0.25);
 }
 
 /* 弹窗样式 */

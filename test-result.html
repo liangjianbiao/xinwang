@@ -11,7 +11,7 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Segoe UI', sans-serif;
-            background: var(--grad-hero);
+            background: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
             min-height: 100vh;
             padding: 20px;
             display: flex;
@@ -29,11 +29,15 @@
             margin-bottom: 16px;
         }
         .back-link {
-            color: #fff; text-decoration: none; font-weight: 600;
+            color: #D8345F; text-decoration: none; font-weight: 700;
             display: flex; align-items: center; gap: 6px; font-size: 14px;
         }
-        .back-link:hover { text-decoration: underline; }
-        .page-title { color: #fff; font-weight: 700; font-size: 16px; }
+        .back-link:hover { color: #8B5CF6; }
+        .page-title {
+            font-weight: 800; font-size: 16px;
+            background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
 
         .result-wrapper {
             width: 100%;
@@ -44,88 +48,112 @@
         }
 
         #resultCard {
-            background: var(--paper);
-            border-radius: var(--radius-lg);
+            background: #FFFFFF;
+            border-radius: 32px;
             overflow: hidden;
-            box-shadow: var(--shadow-pop);
+            border: 3px solid #FFE3EE;
+            box-shadow: 0 6px 0 rgba(216,52,95,0.12), 0 22px 48px rgba(139,92,246,0.18);
         }
 
         .result-banner {
-            background: var(--grad-hero);
-            padding: 40px 32px 60px;
+            background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 50%, #C6ECFB 100%);
+            padding: 44px 32px 64px;
             text-align: center;
-            color: #fff;
+            color: #2B3044;
             position: relative;
         }
-        .result-badge {
-            display: inline-block;
-            width: 72px; height: 72px;
-            background: rgba(255,255,255,0.25);
-            border-radius: 50%;
-            line-height: 72px;
-            font-size: 32px;
-            margin-bottom: 16px;
+        .result-banner::before {
+            content: '🎉';
+            position: absolute; top: 14px; left: 18px; font-size: 26px;
+            animation: floatY 2.6s ease-in-out infinite;
         }
-        .result-label { font-size: 14px; opacity: 0.9; margin-bottom: 8px; }
+        .result-banner::after {
+            content: '⭐';
+            position: absolute; top: 18px; right: 20px; font-size: 22px;
+            animation: floatY 3.2s ease-in-out infinite reverse;
+        }
+        @keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+        .result-badge {
+            display: inline-flex;
+            width: 128px; height: 128px;
+            background: #FFFFFF;
+            border-radius: 32px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            border: 3px solid rgba(255,255,255,0.7);
+            box-shadow: 0 6px 0 rgba(216,52,95,0.12), 0 10px 24px rgba(139,92,246,0.2);
+            overflow: hidden;
+        }
+        .result-badge canvas { width: 100%; height: 100%; }
+
+        .result-label { font-size: 14px; color: #6B5B8A; margin-bottom: 8px; font-weight: 700; }
         .result-type-name {
-            font-size: 26px; font-weight: 800;
+            font-size: 28px; font-weight: 900;
             margin-bottom: 4px;
             word-break: break-all;
+            background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
         }
-        .result-date { font-size: 12px; opacity: 0.75; }
+        .result-date { font-size: 12px; color: #B59D68; font-weight: 600; }
 
         .result-body {
-            padding: 0 32px 32px;
-            margin-top: -40px;
+            padding: 0 28px 28px;
+            margin-top: -44px;
         }
 
         .result-card-section {
-            background: var(--primary-soft);
-            border-radius: var(--radius-md);
-            padding: 20px;
+            background: linear-gradient(135deg, #FFF3E2 0%, #FFE3EE 100%);
+            border-radius: 24px;
+            padding: 22px;
             margin-bottom: 20px;
-            border-left: 4px solid var(--primary);
+            border: 2px solid #FFE3EE;
             text-align: center;
+            position: relative;
         }
         .result-card-section h4 {
             font-size: 14px;
-            color: var(--primary-deep);
-            margin-bottom: 10px;
-            font-weight: 700;
+            color: #D8345F;
+            margin-bottom: 12px;
+            font-weight: 800;
         }
         .result-desc {
             font-size: 15px;
             line-height: 1.9;
-            color: #333;
+            color: #2B3044;
             white-space: pre-wrap;
             text-align: center;
+            font-weight: 500;
         }
 
         .traits-section { margin-bottom: 16px; text-align: center; }
         .traits-section h4 {
             font-size: 14px;
-            color: var(--primary-deep);
+            color: #8B5CF6;
             margin-bottom: 12px;
-            font-weight: 700;
+            font-weight: 800;
         }
         .traits-grid {
-            display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+            display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
         }
         .trait-tag {
-            background: var(--primary-soft);
-            color: var(--primary-deep);
-            padding: 8px 14px;
-            border-radius: var(--radius-pill);
+            background: linear-gradient(135deg, #E3F6FE 0%, #F3ECFD 100%);
+            color: #2B3044;
+            padding: 8px 16px;
+            border-radius: 999px;
             font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
+            border: 2px solid #C6ECFB;
+            box-shadow: 0 2px 0 rgba(139,92,246,0.1);
         }
 
         .share-section {
             text-align: center;
-            padding-top: 16px;
-            border-top: 1px dashed #e0e0e0;
+            padding-top: 20px;
+            border-top: 2px dashed #FFE3EE;
         }
-        .share-section p { color: #999; font-size: 12px; margin-bottom: 8px; }
+        .share-section p { color: #B59D68; font-size: 12px; margin-bottom: 12px; font-weight: 600; }
 
         .action-buttons {
             display: grid;
@@ -137,37 +165,40 @@
         .action-btn {
             padding: 14px 8px;
             border: none;
-            border-radius: 14px;
+            border-radius: 18px;
             font-size: 14px;
-            font-weight: 600;
+            font-weight: 700;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
             transition: all 0.25s;
-            color: #fff;
+            color: #2B3044;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1);
         }
         .action-btn i { font-size: 20px; }
-        .action-btn.redo { background: var(--grad-berry); }
-        .action-btn.save { background: var(--grad-brand); }
-        .action-btn.home { background: var(--grad-calm); }
-        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.2); }
+        .action-btn.redo { background: linear-gradient(135deg, #FFB3C6 0%, #FFD6E4 100%); }
+        .action-btn.save { background: linear-gradient(135deg, #C6ECFB 0%, #E3F6FE 100%); }
+        .action-btn.home { background: linear-gradient(135deg, #D0F0D8 0%, #E6F7EC 100%); }
+        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 7px 0 rgba(0,0,0,0.1), 0 10px 22px rgba(139,92,246,0.18); }
 
         .toast {
             position: fixed;
             top: 30px;
             left: 50%;
             transform: translateX(-50%);
-            background: rgba(0,0,0,0.85);
+            background: rgba(43, 48, 68, 0.92);
             color: #fff;
             padding: 12px 24px;
             border-radius: 30px;
             font-size: 14px;
+            font-weight: 700;
             z-index: 9999;
             opacity: 0;
             transition: opacity 0.3s;
             pointer-events: none;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
         }
         .toast.show { opacity: 1; }
 
@@ -191,7 +222,7 @@
     <div class="result-wrapper">
         <div id="resultCard">
             <div class="result-banner">
-                <div class="result-badge"><i class="fas fa-certificate"></i></div>
+                <div class="result-badge"><canvas id="resultAvatar"></canvas></div>
                 <div class="result-label" id="rLabel">你的测试结果</div>
                 <div class="result-type-name" id="rType">加载中...</div>
                 <div class="result-date" id="rDate"></div>
@@ -221,6 +252,7 @@
 
     <div class="toast" id="toast"></div>
 
+    <script src="test-cartoons.js"></script>
     <script>
         function showToast(msg) {
             var t = document.getElementById('toast');
@@ -230,6 +262,14 @@
         }
 
         function loadResult() {
+            // 绘制卡通头像（与测试类型匹配）
+            var params = new URLSearchParams(window.location.search);
+            var testId = params.get('test') || 'mbti';
+            var badgeCanvas = document.getElementById('resultAvatar');
+            if (badgeCanvas && window.drawTestAvatar) {
+                drawTestAvatar(badgeCanvas, testId);
+            }
+
             var raw = localStorage.getItem('test_result');
             if (!raw) {
                 // 没有结果，跳回
