@@ -9,13 +9,13 @@
     padding-bottom: 60px;
     position: relative;
     overflow: hidden;
-    background: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
+    background: linear-gradient(160deg, #FFD9E7 0%, #FFEBCF 40%, #D8EEFB 80%, #E8D5AE 100%);
     color: #2B3044;
 }
 
 .career-header h1 {
     font-weight: 900;
-    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -23,7 +23,7 @@
 }
 
 .career-header p {
-    color: #6B5B8A;
+    color: #4A3F63;
     font-weight: 600;
 }
 
@@ -108,7 +108,7 @@
 
 .card-head h2 i,
 .career-card h3 i {
-    color: #E85A8A;
+    color: #C9305F;
 }
 
 .career-card h3 {
@@ -117,7 +117,7 @@
 }
 
 .card-sub {
-    color: #B59D68;
+    color: #7A6320;
     font-size: 0.85rem;
     font-weight: 600;
 }
@@ -138,11 +138,11 @@
 .field > span {
     font-size: 0.9rem;
     font-weight: 700;
-    color: #6B5B8A;
+    color: #4A3F63;
 }
 
 .field > span em {
-    color: #E85A8A;
+    color: #C9305F;
     font-style: normal;
 }
 
@@ -178,7 +178,7 @@
 
 .field input::placeholder,
 .field textarea::placeholder {
-    color: #C4B5D6;
+    color: #9A8CA8;
 }
 
 .field-block {
@@ -188,7 +188,7 @@
 .field-block > .block-title {
     font-size: 0.9rem;
     font-weight: 800;
-    color: #6B5B8A;
+    color: #4A3F63;
     margin-bottom: 10px;
     display: block;
 }
@@ -208,7 +208,7 @@
     border-radius: 999px;
     border: 2px solid #FFE3EE;
     background: #FFFDF7;
-    color: #6B5B8A;
+    color: #4A3F63;
     font-size: 0.88rem;
     font-weight: 700;
     cursor: pointer;
@@ -322,7 +322,7 @@
 }
 
 .upload-zone small {
-    color: #8A90A6;
+    color: #5A6076;
     font-size: 0.82rem;
     font-weight: 600;
 }
@@ -331,12 +331,12 @@
     margin-top: 10px;
     font-size: 0.86rem;
     min-height: 20px;
-    color: #26A97C;
+    color: #177A55;
     font-weight: 700;
 }
 
 .upload-status.error {
-    color: #E85A8A;
+    color: #C9305F;
 }
 
 /* ---------- 操作按钮 ---------- */
@@ -375,7 +375,7 @@
 
 .btn.btn-secondary {
     background: #FFFDF7;
-    color: #8B5CF6;
+    color: #6D3FC8;
     border: 2px solid #E3D0FF;
     border-radius: 999px;
     font-weight: 700;
@@ -424,14 +424,14 @@
 }
 
 .profile-summary .hello span {
-    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .profile-summary .sub {
-    color: #6B5B8A;
+    color: #4A3F63;
     font-size: 0.94rem;
     margin-bottom: 18px;
     font-weight: 600;
@@ -447,7 +447,7 @@
     padding: 6px 14px;
     border-radius: 999px;
     background: linear-gradient(135deg, #FFE3EE 0%, #F3ECFD 100%);
-    color: #8B5CF6;
+    color: #6D3FC8;
     font-size: 0.82rem;
     font-weight: 800;
     border: 1px solid #E3D0FF;
@@ -505,12 +505,12 @@
     font-size: 2rem;
     font-weight: 900;
     line-height: 1.1;
-    color: #E85A8A;
+    color: #C9305F;
 }
 
 .score-ring .unit {
     font-size: 0.72rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     font-weight: 700;
 }
 
@@ -573,7 +573,7 @@
 
 .strength-list li p {
     font-size: 0.86rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     line-height: 1.6;
 }
 
@@ -635,13 +635,13 @@
 
 .match-score {
     font-weight: 900;
-    color: #E85A8A;
+    color: #C9305F;
     font-size: 1rem;
 }
 
 .match-desc {
     font-size: 0.85rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     margin-bottom: 8px;
     line-height: 1.6;
 }
@@ -669,7 +669,7 @@
     flex-wrap: wrap;
     margin-top: 8px;
     font-size: 0.8rem;
-    color: #8A90A6;
+    color: #5A6076;
 }
 
 .match-meta b {
@@ -733,7 +733,7 @@
     padding: 3px 12px;
     border-radius: 999px;
     background: linear-gradient(135deg, #FFE3EE 0%, #F3ECFD 100%);
-    color: #8B5CF6;
+    color: #6D3FC8;
     font-size: 0.74rem;
     font-weight: 800;
     vertical-align: middle;
@@ -742,7 +742,7 @@
 
 .timeline-item p {
     font-size: 0.88rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     line-height: 1.65;
 }
 
@@ -774,7 +774,7 @@
 }
 
 .action-list li i {
-    color: #8B5CF6;
+    color: #6D3FC8;
     margin-top: 3px;
 }
 
@@ -832,7 +832,7 @@
     display: flex;
     gap: 8px;
     font-size: 0.86rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     line-height: 1.55;
 }
 
@@ -854,7 +854,7 @@
     border-radius: 999px;
     background: #FFFFFF;
     border: 1.5px solid #FFE3EE;
-    color: #E85A8A;
+    color: #C9305F;
     font-size: 0.8rem;
     font-weight: 800;
 }
@@ -868,7 +868,7 @@
 .rec-hint {
     margin-top: 10px;
     font-size: 0.76rem;
-    color: #B59D68;
+    color: #7A6320;
     font-weight: 600;
 }
 
@@ -892,13 +892,13 @@
     position: relative;
     padding-left: 16px;
     font-size: 0.85rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     line-height: 1.6;
 }
 
 .timeline-item .t-tasks li::before {
     content: '·';
-    color: #E85A8A;
+    color: #C9305F;
     font-size: 1.2rem;
     font-weight: 900;
     position: absolute;
@@ -911,7 +911,7 @@
     padding: 5px 14px;
     border-radius: 999px;
     background: linear-gradient(135deg, #E3F6FE 0%, #F3ECFD 100%);
-    color: #8B5CF6;
+    color: #6D3FC8;
     font-size: 0.78rem;
     font-weight: 800;
     border: 1px solid #E3D0FF;

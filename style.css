@@ -7,9 +7,9 @@
 :root {
     /* 中性色 */
     --ink: #2B3044;
-    --text: #4A5068;
-    --text-muted: #8A90A6;
-    --mist: #F4F5FB;
+    --text: #3B4058;
+    --text-muted: #5A6076;
+    --mist: #EDEFF8;
     --paper: #FFFFFF;
     --line: #E6E8F2;
 
@@ -176,7 +176,7 @@ body {
 .logo i {
     margin-right: 10px;
     font-size: 1.6rem;
-    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -193,7 +193,7 @@ body {
 
 .nav-menu li a {
     text-decoration: none;
-    color: #6B5B8A;
+    color: #4A3F63;
     font-weight: 700;
     padding: 10px 16px;
     border-radius: 999px;
@@ -209,7 +209,7 @@ body {
 
 .nav-menu li a:hover {
     background: #FFF3E2;
-    color: #E85A8A;
+    color: #C9305F;
     transform: translateY(-1px);
 }
 
@@ -310,7 +310,7 @@ body {
 
 .btn-secondary {
     background: #FFFDF7;
-    color: #8B5CF6;
+    color: #6D3FC8;
     border: 2px solid #E3D0FF;
     box-shadow: 0 3px 0 rgba(139, 92, 246, 0.12);
 }
@@ -318,14 +318,14 @@ body {
 .btn-secondary:hover {
     background: linear-gradient(135deg, #F3ECFD 0%, #FFF3E2 100%);
     border-color: #D8C6F2;
-    color: #E85A8A;
+    color: #C9305F;
     transform: translateY(-1px);
     box-shadow: 0 4px 0 rgba(139, 92, 246, 0.12), 0 8px 18px rgba(139, 92, 246, 0.18);
 }
 
 /* 英雄区域 —— 卡通温馨：马卡龙奶油粉橙青渐变 + 糖果光晕 */
 .hero {
-    background: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
+    background: linear-gradient(160deg, #FFD9E7 0%, #FFEBCF 40%, #D8EEFB 80%, #E8D5AE 100%);
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -365,7 +365,7 @@ body {
     font-weight: 900;
     line-height: 1.2;
     margin-bottom: 16px;
-    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -375,7 +375,7 @@ body {
 .hero-content p {
     font-size: 1.1rem;
     margin-bottom: 28px;
-    color: #6B5B8A;
+    color: #4A3F63;
     font-weight: 600;
 }
 
@@ -438,7 +438,7 @@ body {
     text-align: center;
     font-size: 1.85rem;
     font-weight: 900;
-    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -461,7 +461,7 @@ body {
 /* 功能介绍 */
 .features {
     padding: 56px 20px;
-    background: linear-gradient(160deg, #FFFDF7 0%, #FFF3E2 100%);
+    background: linear-gradient(160deg, #FFFBF0 0%, #FFEDD3 100%);
 }
 
 .features-grid {
@@ -533,7 +533,7 @@ body {
 /* 热门测试 */
 .popular-tests {
     padding: 56px 20px;
-    background: linear-gradient(160deg, #FFF3E2 0%, #FFE3EE 100%);
+    background: linear-gradient(160deg, #FFEDD3 0%, #FFDCE8 100%);
 }
 
 .tests-grid {
@@ -564,7 +564,7 @@ body {
     background-position: center;
 }
 
-.mbti-bg { background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%); }
+.mbti-bg { background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 100%); }
 .love-bg { background: linear-gradient(135deg, #FFB3C6 0%, #FF9F43 100%); }
 .career-bg { background: linear-gradient(135deg, #5FD3A8 0%, #C6ECFB 100%); }
 
@@ -576,7 +576,7 @@ body {
     display: inline-block;
     padding: 4px 12px;
     background: linear-gradient(135deg, #FFE3EE 0%, #F3ECFD 100%);
-    color: #8B5CF6;
+    color: #6D3FC8;
     border-radius: 999px;
     font-size: 0.78rem;
     font-weight: 700;
@@ -591,7 +591,7 @@ body {
 }
 
 .test-content p {
-    color: #6B5B8A;
+    color: #4A3F63;
     margin-bottom: 10px;
     font-size: 0.86rem;
 }
@@ -599,7 +599,7 @@ body {
 .test-stats {
     display: flex;
     align-items: center;
-    color: #8A90A6;
+    color: #5A6076;
     font-size: 0.9rem;
     font-weight: 600;
 }
@@ -827,18 +827,18 @@ body {
 
 .music-preview-content p {
     margin: 0 0 8px 0;
-    color: #6B5B8A;
+    color: #4A3F63;
     font-size: 0.84rem;
 }
 
 .music-downloads {
-    color: #8A90A6;
+    color: #5A6076;
     font-size: 0.78rem;
     font-weight: 600;
 }
 
 .music-downloads i {
-    color: #E85A8A;
+    color: #C9305F;
     margin-right: 5px;
 }
 
@@ -848,7 +848,7 @@ body {
 
 /* 页脚 —— 温馨奶油收尾 */
 footer {
-    background: linear-gradient(160deg, #FFE3EE 0%, #E3F6FE 100%);
+    background: linear-gradient(160deg, #FFDCE8 0%, #D6EFFB 100%);
     color: #2B3044;
     padding: 40px 20px;
     border-top: 2px solid #FFB3C6;
@@ -871,7 +871,7 @@ footer {
 .footer-section h4 {
     margin-bottom: 12px;
     font-weight: 800;
-    color: #6B5B8A;
+    color: #4A3F63;
 }
 
 .footer-section ul {
@@ -883,14 +883,14 @@ footer {
 }
 
 .footer-section ul li a {
-    color: #8A90A6;
+    color: #5A6076;
     text-decoration: none;
     transition: all 0.22s ease;
     font-weight: 600;
 }
 
 .footer-section ul li a:hover {
-    color: #E85A8A;
+    color: #C9305F;
 }
 
 .social-links {
@@ -905,7 +905,7 @@ footer {
     align-items: center;
     gap: 6px;
     max-width: 124px;
-    color: #6B5B8A;
+    color: #4A3F63;
     text-decoration: none;
     cursor: pointer;
     transition: all 0.22s ease;
@@ -935,7 +935,7 @@ footer {
     font-style: normal;
     font-size: 0.66rem;
     line-height: 1.35;
-    color: #B5A0C8;
+    color: #6B5B7E;
     word-break: break-all;
 }
 
@@ -980,7 +980,7 @@ footer {
 
 /* 页面标题 */
 .page-header {
-    background: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
+    background: linear-gradient(160deg, #FFD9E7 0%, #FFEBCF 40%, #D8EEFB 80%, #E8D5AE 100%);
     color: #2B3044;
     text-align: center;
     padding: 120px 20px 80px;
@@ -1012,7 +1012,7 @@ footer {
     font-size: 3rem;
     font-weight: 900;
     margin-bottom: 15px;
-    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 50%, #38B6E4 100%);
+    background: linear-gradient(135deg, #C9305F 0%, #6D3FC8 50%, #1B7EA8 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -1021,7 +1021,7 @@ footer {
 
 .page-header p {
     font-size: 1.2rem;
-    color: #6B5B8A;
+    color: #4A3F63;
     font-weight: 600;
 }
 
@@ -1160,7 +1160,7 @@ footer {
 }
 
 .test-info p {
-    color: #8A90A6;
+    color: #5A6076;
     font-size: 0.88rem;
     margin-bottom: 10px;
     line-height: 1.55;
@@ -1170,10 +1170,10 @@ footer {
     display: flex;
     gap: 14px;
     font-size: 0.82rem;
-    color: #B59D68;
+    color: #7A6320;
     font-weight: 600;
 }
-.test-meta i { margin-right: 4px; color: #E85A8A; }
+.test-meta i { margin-right: 4px; color: #C9305F; }
 
 .start-test-btn {
     display: inline-block;
@@ -1981,15 +1981,15 @@ footer {
 
 .game-card-kids .game-info h3 {
     font-size: 1.4rem;
-    color: #E85A8A;
+    color: #C9305F;
 }
 
 .game-card-kids .game-info p {
-    color: #7A6890;
+    color: #5A4C6C;
 }
 
 .game-card-kids .game-stats {
-    color: #B09CC4;
+    color: #6B5B7E;
 }
 
 /* 彩虹立体按钮 —— 与游戏内部统一规格 */

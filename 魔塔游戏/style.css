@@ -176,7 +176,7 @@ body {
 
 .key-item.key-red {
     background: linear-gradient(135deg, #FFE3EE 0%, #FFD1E2 100%);
-    color: #E85A8A;
+    color: #C9305F;
 }
 
 .key-item.key-yellow {
@@ -230,7 +230,7 @@ body {
 
 .stairs-line.up {
     background: linear-gradient(135deg, #FFF3E2 0%, #FFE4C4 100%);
-    color: #C2661A;
+    color: #A0510C;
 }
 
 .floor-btn.active {
@@ -251,7 +251,7 @@ body {
 }
 
 .legend-up {
-    color: #C2661A !important;
+    color: #A0510C !important;
     border-color: #FFE4C4 !important;
 }
 
@@ -321,7 +321,7 @@ body {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: #9A78B8;
+    color: #6F4E8C;
     font-weight: 600;
     background: rgba(255, 255, 255, 0.8);
     border: 2px solid #F0E3F8;

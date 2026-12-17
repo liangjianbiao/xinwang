@@ -29,7 +29,7 @@
 .ra-hud .hud-label {
     font-size: 0.64rem;
     font-weight: 700;
-    color: #9a94b5;
+    color: #66607F;
     letter-spacing: 0.04em;
 }
 
@@ -40,7 +40,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-.ra-hud .hud-card:nth-child(1) b { color: #e08a00; }
+.ra-hud .hud-card:nth-child(1) b { color: #8A5A12; }
 .ra-hud .hud-card:nth-child(2) b { color: #4b8bff; }
 .ra-hud .hud-card:nth-child(3) b { color: #18a06b; }
 .ra-hud .hud-card:nth-child(4) b { color: #5b5bd6; }
@@ -127,7 +127,7 @@
     font-style: normal;
     font-size: 0.66rem;
     font-weight: 700;
-    color: #e08a00;
+    color: #8A5A12;
 }
 
 .ra-build:active {
@@ -147,7 +147,7 @@
     margin: 0;
     text-align: center;
     font-size: 0.72rem;
-    color: #8d87a8;
+    color: #5F5A76;
     line-height: 1.5;
 }
 
@@ -195,7 +195,7 @@
 .ra-overlay .overlay-card p {
     margin: 0 0 16px;
     font-size: 0.83rem;
-    color: #7a7495;
+    color: #544E70;
 }
 
 .ra-overlay .overlay-btn {

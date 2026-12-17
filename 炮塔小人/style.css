@@ -34,7 +34,7 @@
 .cannon-hud .hud-label {
     display: block;
     font-size: 0.68rem;
-    color: #7b8aa0;
+    color: #54617A;
     margin-bottom: 3px;
     letter-spacing: 0.5px;
 }
@@ -109,7 +109,7 @@
 
 .ctrl-tip {
     font-size: 0.78rem;
-    color: #7b8aa0;
+    color: #54617A;
     font-weight: 600;
 }
 

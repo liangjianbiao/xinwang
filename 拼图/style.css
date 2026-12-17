@@ -146,7 +146,7 @@ body {
 /* ===== 冲关模式：锁定 / 当前关 / 已完成 ===== */
 .rush-tip {
     font-size: 13px;
-    color: #9A8BB5;
+    color: #66607F;
     margin: -8px 0 14px;
     text-align: left;
 }
@@ -172,7 +172,7 @@ body {
     margin-top: 6px;
     font-size: 12px;
     font-weight: 700;
-    color: #A79BC0;
+    color: #6F6789;
 }
 
 .level-item.current {

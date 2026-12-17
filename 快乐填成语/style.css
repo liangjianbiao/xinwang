@@ -29,7 +29,7 @@
 .idiom-hud .hud-label {
     font-size: 0.68rem;
     font-weight: 700;
-    color: #9a94b5;
+    color: #66607F;
     letter-spacing: 0.05em;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .idiom-hud .hud-card:nth-child(1) b { color: #5b5bd6; }
-.idiom-hud .hud-card:nth-child(2) b { color: #e08a00; }
+.idiom-hud .hud-card:nth-child(2) b { color: #8A5A12; }
 .idiom-hud .hud-card:nth-child(3) b { color: #ff5a7a; }
 
 .idiom-stage {
@@ -75,7 +75,7 @@
     text-align: center;
     font-size: 0.76rem;
     font-weight: 700;
-    color: #a49cbb;
+    color: #6F6789;
     letter-spacing: 0.04em;
 }
 
@@ -125,7 +125,7 @@
     border-radius: 10px;
     border: 2px solid #f0b06b;
     background: #fff7ec;
-    color: #e08a00;
+    color: #8A5A12;
     font-family: "STKaiti", "KaiTi", "Songti SC", "SimSun", serif;
     font-size: clamp(1.9rem, 8vw, 2.7rem);
     font-weight: 700;
@@ -149,7 +149,7 @@
 .idiom-hint {
     margin: 12px 0 0;
     font-size: 0.8rem;
-    color: #a49cbb;
+    color: #6F6789;
     font-weight: 600;
 }
 
@@ -217,7 +217,7 @@
     margin: 0;
     text-align: center;
     font-size: 0.76rem;
-    color: #8d87a8;
+    color: #5F5A76;
 }
 
 /* ---------- 弹窗 ---------- */
@@ -286,7 +286,7 @@
     justify-content: center;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #a49cbb;
+    color: #6F6789;
     background: linear-gradient(100deg, #f6f1ea 30%, #fdf9f3 50%, #f6f1ea 70%);
     background-size: 220% 100%;
     animation: illusShimmer 1.2s infinite linear;
@@ -334,7 +334,7 @@
     margin: 4px 0 14px;
     font-size: 0.78rem;
     letter-spacing: 0.08em;
-    color: #a49cbb;
+    color: #6F6789;
 }
 
 .explain-block {
@@ -385,18 +385,18 @@
 .result-score {
     margin: 10px 0 4px;
     font-size: 0.95rem;
-    color: #7a7495;
+    color: #544E70;
 }
 
 .result-score b {
     font-size: 1.7rem;
-    color: #e08a00;
+    color: #8A5A12;
 }
 
 .result-best {
     margin: 0 0 6px;
     font-size: 0.8rem;
-    color: #a49cbb;
+    color: #6F6789;
 }
 
 @media (max-width: 520px) {
