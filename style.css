@@ -92,7 +92,7 @@ body {
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1100px;
     margin: 0 auto;
     padding: 0 20px;
 }
@@ -327,24 +327,24 @@ body {
 .hero::before {
     content: "";
     position: absolute;
-    width: 620px;
-    height: 620px;
+    width: 420px;
+    height: 420px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(255, 194, 77, 0.20) 0%, rgba(255, 194, 77, 0) 65%);
-    top: -160px;
-    right: -140px;
+    top: -110px;
+    right: -100px;
     pointer-events: none;
 }
 
 .hero::after {
     content: "";
     position: absolute;
-    width: 520px;
-    height: 520px;
+    width: 360px;
+    height: 360px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(139, 124, 240, 0.28) 0%, rgba(139, 124, 240, 0) 65%);
-    bottom: -180px;
-    left: -120px;
+    bottom: -130px;
+    left: -80px;
     pointer-events: none;
 }
 
@@ -355,21 +355,21 @@ body {
 }
 
 .hero-content h1 {
-    font-size: 3.5rem;
+    font-size: 2.75rem;
     font-weight: 800;
     line-height: 1.2;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 .hero-content p {
-    font-size: 1.35rem;
-    margin-bottom: 40px;
+    font-size: 1.1rem;
+    margin-bottom: 28px;
     opacity: 0.92;
 }
 
 .hero-buttons {
     display: flex;
-    gap: 20px;
+    gap: 14px;
     justify-content: center;
 }
 
@@ -384,8 +384,8 @@ body {
 
 .float-item {
     position: absolute;
-    font-size: 3rem;
-    opacity: 0.55;
+    font-size: 2rem;
+    opacity: 0.5;
     animation: float 6s ease-in-out infinite;
 }
 
@@ -424,10 +424,10 @@ body {
 .latest-news h2,
 .games-stats h2 {
     text-align: center;
-    font-size: 2.25rem;
+    font-size: 1.85rem;
     font-weight: 800;
     color: var(--ink);
-    margin-bottom: 44px;
+    margin-bottom: 32px;
 }
 
 .features h2::after,
@@ -436,28 +436,28 @@ body {
 .games-stats h2::after {
     content: "";
     display: block;
-    width: 48px;
-    height: 4px;
+    width: 34px;
+    height: 3px;
     border-radius: 2px;
     background: var(--grad-brand);
-    margin: 14px auto 0;
+    margin: 10px auto 0;
 }
 
 /* 功能介绍 */
 .features {
-    padding: 80px 20px;
+    padding: 56px 20px;
     background: var(--paper);
 }
 
 .features-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
 }
 
 .feature-card {
     background: var(--paper);
-    padding: 32px 28px;
+    padding: 22px 18px;
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-card);
@@ -472,14 +472,14 @@ body {
 }
 
 .feature-icon {
-    width: 80px;
-    height: 80px;
-    border-radius: 24px;
+    width: 62px;
+    height: 62px;
+    border-radius: 18px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 0 auto 20px;
-    font-size: 2rem;
+    margin: 0 auto 14px;
+    font-size: 1.5rem;
     color: white;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -2px 6px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(43, 48, 68, 0.18);
 }
@@ -492,14 +492,15 @@ body {
 .career-icon { background: var(--grad-cyan); }
 
 .feature-card h3 {
-    font-size: 1.3rem;
-    margin-bottom: 10px;
+    font-size: 1.15rem;
+    margin-bottom: 6px;
     color: var(--ink);
 }
 
 .feature-card p {
     color: var(--text-muted);
-    margin-bottom: 20px;
+    margin-bottom: 14px;
+    font-size: 0.88rem;
 }
 
 .feature-card a {
@@ -516,14 +517,14 @@ body {
 
 /* 热门测试 */
 .popular-tests {
-    padding: 80px 20px;
+    padding: 56px 20px;
     background: var(--mist);
 }
 
 .tests-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 22px;
 }
 
 .test-card {
@@ -541,7 +542,7 @@ body {
 }
 
 .test-image {
-    height: 200px;
+    height: 140px;
     background-size: cover;
     background-position: center;
 }
@@ -551,29 +552,30 @@ body {
 .career-bg { background: var(--grad-calm); }
 
 .test-content {
-    padding: 25px;
+    padding: 18px;
 }
 
 .test-tag {
     display: inline-block;
-    padding: 5px 15px;
+    padding: 4px 12px;
     background: var(--primary-soft);
     color: var(--primary-deep);
     border-radius: var(--radius-pill);
-    font-size: 0.85rem;
+    font-size: 0.78rem;
     font-weight: 500;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 .test-content h3 {
-    font-size: 1.3rem;
-    margin-bottom: 10px;
+    font-size: 1.15rem;
+    margin-bottom: 6px;
     color: var(--ink);
 }
 
 .test-content p {
     color: var(--text-muted);
-    margin-bottom: 15px;
+    margin-bottom: 10px;
+    font-size: 0.86rem;
 }
 
 .test-stats {
@@ -736,42 +738,42 @@ body {
 
 /* 音乐殿堂预览 */
 .music-preview {
-    padding: 80px 20px;
+    padding: 48px 20px;
     background: var(--grad-hero);
     color: white;
 }
 
 .music-preview h2 {
     text-align: center;
-    font-size: 2.25rem;
+    font-size: 1.85rem;
     font-weight: 800;
-    margin-bottom: 44px;
+    margin-bottom: 28px;
 }
 
 .music-preview h2::after {
     content: "";
     display: block;
-    width: 48px;
-    height: 4px;
+    width: 34px;
+    height: 3px;
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.7);
-    margin: 14px auto 0;
+    margin: 10px auto 0;
 }
 
 .music-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 25px;
-    margin-bottom: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 22px;
 }
 
 .music-preview-card {
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(10px);
     border-radius: var(--radius-lg);
-    padding: 25px;
+    padding: 16px;
     display: flex;
-    gap: 20px;
+    gap: 12px;
     box-shadow: var(--shadow-pop);
     transition: transform var(--dur) ease;
 }
@@ -781,10 +783,10 @@ body {
 }
 
 .music-cover-small {
-    font-size: 2.5rem;
-    width: 60px;
-    height: 60px;
-    border-radius: 16px;
+    font-size: 1.8rem;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
     background: var(--grad-brand);
     display: flex;
     align-items: center;
@@ -793,20 +795,20 @@ body {
 }
 
 .music-preview-content h4 {
-    margin: 0 0 8px 0;
+    margin: 0 0 6px 0;
     color: var(--ink);
-    font-size: 1.1rem;
+    font-size: 1rem;
 }
 
 .music-preview-content p {
-    margin: 0 0 10px 0;
+    margin: 0 0 8px 0;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: 0.84rem;
 }
 
 .music-downloads {
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: 0.78rem;
 }
 
 .music-downloads i {
@@ -822,23 +824,23 @@ body {
 footer {
     background: #272359;
     color: white;
-    padding: 50px 20px;
+    padding: 40px 20px;
 }
 
 .footer-content {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 40px;
-    margin-bottom: 30px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 28px;
+    margin-bottom: 22px;
 }
 
 .footer-section h3 {
-    font-size: 1.5rem;
-    margin-bottom: 15px;
+    font-size: 1.2rem;
+    margin-bottom: 12px;
 }
 
 .footer-section h4 {
-    margin-bottom: 15px;
+    margin-bottom: 12px;
 }
 
 .footer-section ul {
@@ -846,7 +848,7 @@ footer {
 }
 
 .footer-section ul li {
-    margin-bottom: 10px;
+    margin-bottom: 6px;
 }
 
 .footer-section ul li a {
