@@ -538,7 +538,7 @@ body {
 
 .tests-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 22px;
 }
 
@@ -782,7 +782,7 @@ body {
 
 .music-cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(3, 1fr);
     gap: 16px;
     margin-bottom: 22px;
 }
@@ -792,9 +792,10 @@ body {
     backdrop-filter: blur(10px);
     border-radius: 28px;
     border: 2px solid rgba(255, 255, 255, 0.9);
-    padding: 16px;
+    padding: 20px 18px;
+    min-height: 140px;
     display: flex;
-    gap: 12px;
+    gap: 14px;
     box-shadow: 0 6px 0 rgba(216, 52, 95, 0.10), 0 12px 28px rgba(139, 92, 246, 0.22);
     transition: all 0.22s ease;
 }
@@ -2699,4 +2700,47 @@ footer {
 #comboTip {
     transform: translateZ(40px);
     box-shadow: 0 10px 22px rgba(60, 40, 120, 0.28);
+}
+
+/* ---------- 首页响应式 ---------- */
+@media (max-width: 900px) {
+    .tests-grid,
+    .music-cards,
+    .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero-content h1 {
+        font-size: 2.2rem;
+    }
+}
+
+@media (max-width: 560px) {
+    .tests-grid,
+    .music-cards,
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .music-preview-card {
+        min-height: auto;
+    }
+
+    .hero-content h1 {
+        font-size: 1.85rem;
+    }
+
+    .hero-content p {
+        font-size: 0.98rem;
+    }
+
+    .hero-buttons {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .nav-menu li a {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+    }
 }
