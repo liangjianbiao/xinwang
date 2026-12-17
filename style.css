@@ -1176,6 +1176,8 @@ footer {
 .test-meta i { margin-right: 4px; color: #E85A8A; }
 
 .start-test-btn {
+    display: inline-block;
+    text-decoration: none;
     padding: 10px 18px;
     background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
     color: #2B3044;
