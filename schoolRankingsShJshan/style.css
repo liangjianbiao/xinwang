@@ -1,29 +1,35 @@
+/* ============================================================
+   心灵驿站 · 名校展示页面 —— 卡通温馨版
+   马卡龙糖果配色 · 奶油渐变 · 圆润卡片 · 卡通立体阴影
+   保持全部原有 class 名不变，仅覆盖视觉层
+   ============================================================ */
+
 :root {
     --ink: #2B3044;
     --text: #4A5068;
     --text-muted: #8A90A6;
-    --mist: #F4F5FB;
+    --mist: #FFF3E2;
     --paper: #FFFFFF;
-    --line: #E6E8F2;
-    --primary: #5B5BD6;
-    --primary-deep: #4640B8;
-    --primary-soft: #EEEDFC;
+    --line: #FFE3EE;
+    --primary: #8B5CF6;
+    --primary-deep: #6A3FD0;
+    --primary-soft: #F3ECFD;
     --dawn: #FF9F43;
-    --dawn-deep: #F08C1F;
+    --dawn-deep: #E88A10;
     --calm: #26A97C;
     --berry: #E85A8A;
-    --grad-brand: linear-gradient(135deg, #5B5BD6 0%, #8B7CF0 100%);
-    --grad-hero: linear-gradient(150deg, #3E38A0 0%, #5B5BD6 48%, #8B7CF0 100%);
+    --grad-brand: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
+    --grad-hero: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
     --grad-dawn: linear-gradient(135deg, #FF9F43 0%, #FFC24D 100%);
     --grad-calm: linear-gradient(135deg, #26A97C 0%, #5FD3A8 100%);
-    --grad-sky: linear-gradient(135deg, #2E9BD6 0%, #56C4F0 100%);
-    --grad-berry: linear-gradient(135deg, #E85A8A 0%, #F783AC 100%);
-    --radius-lg: 20px;
-    --radius-md: 14px;
+    --grad-sky: linear-gradient(135deg, #56C4F0 0%, #C6ECFB 100%);
+    --grad-berry: linear-gradient(135deg, #E85A8A 0%, #FFB3C6 100%);
+    --radius-lg: 28px;
+    --radius-md: 16px;
     --radius-pill: 999px;
-    --shadow-card: 0 2px 6px rgba(43, 48, 68, 0.05), 0 10px 28px rgba(43, 48, 68, 0.07);
-    --shadow-card-hover: 0 6px 14px rgba(43, 48, 68, 0.07), 0 18px 44px rgba(70, 64, 184, 0.16);
-    --shadow-pop: 0 24px 64px rgba(30, 27, 75, 0.28);
+    --shadow-card: 0 4px 0 rgba(216, 52, 95, 0.08), 0 10px 22px rgba(139, 92, 246, 0.10);
+    --shadow-card-hover: 0 6px 0 rgba(216, 52, 95, 0.10), 0 16px 32px rgba(139, 92, 246, 0.20);
+    --shadow-pop: 0 20px 50px rgba(139, 92, 246, 0.28);
     --dur: 0.25s;
 }
 
@@ -35,48 +41,81 @@
 
 body {
     font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'MiSans', 'Microsoft YaHei', 'Segoe UI', sans-serif;
-    background: var(--grad-hero);
+    background: linear-gradient(160deg, #FFE3EE 0%, #FFF3E2 40%, #E3F6FE 80%, #EEDFC2 100%);
     min-height: 100vh;
     margin-top: 70px;
     padding: 20px;
+    color: #2B3044;
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    background: #FFFFFF;
+    border-radius: 32px;
+    box-shadow: 0 8px 0 rgba(216, 52, 95, 0.06), 0 28px 60px rgba(139, 92, 246, 0.16);
     overflow: hidden;
+    border: 2px solid #FFE3EE;
 }
 
 header {
-    background: var(--grad-hero);
-    color: white;
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 50%, #FFD26E 100%);
+    color: #2B3044;
     padding: 40px 20px;
     text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+header::before {
+    content: "🎓";
+    position: absolute;
+    top: 12px;
+    left: 8%;
+    font-size: 36px;
+    animation: floatY 3.6s ease-in-out infinite;
+}
+
+header::after {
+    content: "✨";
+    position: absolute;
+    bottom: 14px;
+    right: 10%;
+    font-size: 28px;
+    animation: floatY 4.2s ease-in-out infinite 0.6s;
+}
+
+@keyframes floatY {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
 }
 
 header h1 {
     font-size: 2.5em;
     margin-bottom: 10px;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 900;
+    letter-spacing: 2px;
 }
 
 .subtitle {
     font-size: 1.2em;
-    opacity: 0.95;
+    color: #6B5B8A;
+    font-weight: 700;
 }
 
 .area-tabs {
     display: flex;
-    background: #f8f9fa;
-    border-bottom: 2px solid #e9ecef;
+    background: linear-gradient(160deg, #FFF3E2 0%, #FFE3EE 100%);
+    border-bottom: 2px solid #FFE3EE;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: thin;
-    scrollbar-color: var(--primary) #f8f9fa;
+    scrollbar-color: #FFB3C6 #FFF3E2;
 }
 
 .area-tabs::-webkit-scrollbar {
@@ -84,11 +123,11 @@ header h1 {
 }
 
 .area-tabs::-webkit-scrollbar-track {
-    background: #f8f9fa;
+    background: #FFF3E2;
 }
 
 .area-tabs::-webkit-scrollbar-thumb {
-    background: var(--grad-brand);
+    background: linear-gradient(90deg, #FFB3C6 0%, #D8C6F2 100%);
     border-radius: 3px;
 }
 
@@ -99,32 +138,37 @@ header h1 {
     background: transparent;
     cursor: pointer;
     font-size: 1em;
-    font-weight: 600;
-    color: #6c757d;
-    transition: all 0.3s ease;
+    font-weight: 700;
+    color: #8A90A6;
+    transition: all 0.25s ease;
     position: relative;
     white-space: nowrap;
     min-width: 100px;
+    border-radius: 14px 14px 0 0;
+    margin: 0 2px;
 }
 
 .tab-btn:hover {
-    background: #e9ecef;
-    color: #495057;
+    background: #FFE3EE;
+    color: #E85A8A;
 }
 
 .tab-btn.active {
-    color: var(--primary-deep);
-    background: white;
+    color: #2B3044;
+    background: #FFFFFF;
+    font-weight: 900;
+    box-shadow: 0 -2px 6px rgba(216, 52, 95, 0.08);
 }
 
 .tab-btn.active::after {
     content: '';
     position: absolute;
     bottom: -2px;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--grad-brand);
+    left: 20%;
+    right: 20%;
+    height: 4px;
+    border-radius: 2px 2px 0 0;
+    background: linear-gradient(90deg, #FFB3C6 0%, #D8C6F2 100%);
 }
 
 .content-area {
@@ -143,7 +187,7 @@ header h1 {
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(20px);
+        transform: translateY(16px);
     }
     to {
         opacity: 1;
@@ -152,19 +196,37 @@ header h1 {
 }
 
 .school-section h2 {
-    color: var(--ink);
-    font-size: 2em;
+    color: #2B3044;
+    font-size: 1.9em;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 3px solid var(--primary);
+    font-weight: 900;
+    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    border-bottom: none;
+    position: relative;
+}
+
+.school-section h2::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #FFB3C6 0%, #D8C6F2 100%);
+    margin-top: 10px;
 }
 
 .section-intro {
-    background: var(--grad-brand);
-    color: white;
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
+    color: #2B3044;
     padding: 20px;
-    border-radius: 10px;
+    border-radius: 20px;
     margin-bottom: 30px;
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.12), 0 10px 22px rgba(139, 92, 246, 0.18);
+    font-weight: 700;
 }
 
 .section-intro p {
@@ -173,33 +235,36 @@ header h1 {
 }
 
 .school-section h3 {
-    color: #34495e;
+    color: #2B3044;
     font-size: 1.5em;
     margin: 30px 0 20px;
     padding-left: 15px;
-    border-left: 4px solid var(--primary);
+    border-left: 5px solid;
+    border-image: linear-gradient(180deg, #FFB3C6 0%, #D8C6F2 100%) 1;
+    font-weight: 900;
 }
 
 .school-list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 15px;
+    gap: 16px;
 }
 
 .school-card {
-    background: white;
-    border: 2px solid #e9ecef;
-    border-radius: 12px;
+    background: #FFFFFF;
+    border: 2px solid #FFE3EE;
+    border-radius: 24px;
     padding: 18px;
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     display: flex;
     flex-direction: column;
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.06), 0 8px 18px rgba(139, 92, 246, 0.08);
 }
 
 .school-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-    border-color: var(--primary);
+    transform: translateY(-4px);
+    box-shadow: 0 6px 0 rgba(216, 52, 95, 0.08), 0 16px 30px rgba(139, 92, 246, 0.18);
+    border-color: #FFB3C6;
 }
 
 .school-header {
@@ -213,45 +278,50 @@ header h1 {
 
 .school-name {
     font-size: 1.15em;
-    font-weight: 600;
-    color: var(--ink);
+    font-weight: 900;
+    color: #2B3044;
 }
 
 .school-rank {
-    background: var(--grad-berry);
-    color: white;
+    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
+    color: #FFFFFF;
     padding: 5px 15px;
-    border-radius: 20px;
-    font-weight: 600;
+    border-radius: 999px;
+    font-weight: 800;
     font-size: 0.9em;
     white-space: nowrap;
+    box-shadow: 0 2px 0 rgba(216, 52, 95, 0.18);
 }
 
 .school-rank.top-1 {
-    background: linear-gradient(135deg, #ffd700 0%, #ff8c00 100%);
+    background: linear-gradient(135deg, #FFD26E 0%, #FF9F43 100%);
+    box-shadow: 0 2px 0 rgba(184, 119, 14, 0.18);
 }
 
 .school-rank.top-2 {
-    background: linear-gradient(135deg, #c0c0c0 0%, #a0a0a0 100%);
+    background: linear-gradient(135deg, #C6C6C6 0%, #A0A0A0 100%);
+    box-shadow: 0 2px 0 rgba(90, 90, 90, 0.18);
 }
 
 .school-rank.top-3 {
-    background: linear-gradient(135deg, #cd7f32 0%, #b87333 100%);
+    background: linear-gradient(135deg, #D4A574 0%, #B87333 100%);
+    box-shadow: 0 2px 0 rgba(120, 70, 30, 0.18);
 }
 
 .school-order {
-    background: var(--primary-soft);
-    color: var(--primary-deep);
+    background: linear-gradient(135deg, #FFE3EE 0%, #F3ECFD 100%);
+    color: #8B5CF6;
     padding: 5px 12px;
-    border-radius: 20px;
-    font-weight: 600;
+    border-radius: 999px;
+    font-weight: 700;
     font-size: 0.85em;
     white-space: nowrap;
+    border: 1px solid #E3D0FF;
 }
 
 .school-city {
-    color: var(--primary-deep);
-    font-weight: 600;
+    color: #E85A8A;
+    font-weight: 700;
 }
 
 .school-website {
@@ -261,23 +331,24 @@ header h1 {
     gap: 8px;
     margin-top: 14px;
     padding: 10px 16px;
-    background: var(--grad-brand);
-    color: white;
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
+    color: #2B3044;
     text-decoration: none;
-    border-radius: 10px;
+    border-radius: 999px;
     font-size: 0.95em;
-    font-weight: 600;
-    transition: all 0.25s ease;
-    box-shadow: 0 4px 12px rgba(91, 91, 214, 0.25);
+    font-weight: 800;
+    transition: all 0.22s ease;
+    box-shadow: 0 3px 0 rgba(216, 52, 95, 0.14), 0 6px 14px rgba(139, 92, 246, 0.22);
 }
 
 .school-website:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(70, 64, 184, 0.4);
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 5px 0 rgba(216, 52, 95, 0.14), 0 10px 22px rgba(139, 92, 246, 0.32);
 }
 
 .school-website:active {
-    transform: translateY(0);
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(216, 52, 95, 0.14);
 }
 
 .school-info {
@@ -290,25 +361,28 @@ header h1 {
 .info-item {
     display: flex;
     align-items: flex-start;
-    color: #6c757d;
+    color: #6B5B8A;
     font-size: 0.95em;
+    font-weight: 600;
 }
 
 .info-item strong {
-    color: #495057;
+    color: #2B3044;
     margin-right: 8px;
     min-width: 80px;
     flex-shrink: 0;
+    font-weight: 800;
 }
 
 .school-score {
     display: inline-block;
-    background: #e8f5e9;
-    color: #2e7d32;
+    background: linear-gradient(135deg, #D0F0D8 0%, #C6ECFB 100%);
+    color: #26A97C;
     padding: 3px 10px;
-    border-radius: 5px;
-    font-weight: 600;
+    border-radius: 999px;
+    font-weight: 800;
     font-size: 0.85em;
+    border: 1px solid #C6ECFB;
 }
 
 .school-features {
@@ -325,22 +399,25 @@ header h1 {
 }
 
 .tag {
-    background: #f8f9fa;
-    color: #6c757d;
+    background: #FFF3E2;
+    color: #6B5B8A;
     padding: 4px 12px;
-    border-radius: 15px;
+    border-radius: 999px;
     font-size: 0.8em;
     display: inline-block;
+    font-weight: 700;
 }
 
 .tag.featured {
-    background: #fff3e0;
-    color: #e65100;
+    background: linear-gradient(135deg, #FFE3EE 0%, #FFF3E2 100%);
+    color: #E85A8A;
+    border: 1px solid #FFB3C6;
 }
 
 .tag.new {
-    background: #e3f2fd;
-    color: #1565c0;
+    background: linear-gradient(135deg, #E3F6FE 0%, #F3ECFD 100%);
+    color: #8B5CF6;
+    border: 1px solid #D8C6F2;
 }
 
 .statistics {
@@ -348,45 +425,51 @@ header h1 {
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: 20px;
     padding: 40px 20px;
-    background: #f8f9fa;
+    background: linear-gradient(160deg, #FFE3EE 0%, #E3F6FE 100%);
 }
 
 .stat-card {
-    background: white;
+    background: #FFFFFF;
     padding: 25px;
-    border-radius: 15px;
+    border-radius: 24px;
     text-align: center;
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
-    transition: transform 0.3s ease;
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.06), 0 10px 22px rgba(139, 92, 246, 0.12);
+    transition: transform 0.25s ease;
+    border: 2px solid #FFE3EE;
 }
 
 .stat-card:hover {
-    transform: translateY(-5px);
+    transform: translateY(-4px);
+    box-shadow: 0 6px 0 rgba(216, 52, 95, 0.08), 0 16px 30px rgba(139, 92, 246, 0.20);
+    border-color: #FFB3C6;
 }
 
 .stat-card h3 {
-    color: #6c757d;
+    color: #6B5B8A;
     font-size: 1em;
     margin-bottom: 10px;
     border: none;
     padding: 0;
+    font-weight: 800;
 }
 
 .stat-number {
     font-size: 2.5em;
-    font-weight: 700;
-    background: var(--grad-brand);
+    font-weight: 900;
+    background: linear-gradient(135deg, #E85A8A 0%, #8B5CF6 100%);
     -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
     background-clip: text;
+    -webkit-text-fill-color: transparent;
 }
 
 footer {
-    background: var(--ink);
-    color: white;
+    background: linear-gradient(160deg, #FFE3EE 0%, #E3F6FE 100%);
+    color: #2B3044;
     text-align: center;
     padding: 20px;
     font-size: 0.9em;
+    font-weight: 600;
+    border-top: 2px solid #FFB3C6;
 }
 
 footer p {
@@ -402,15 +485,15 @@ footer p {
     height: 50px;
     border: none;
     border-radius: 50%;
-    background: var(--grad-brand);
-    color: white;
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
+    color: #2B3044;
     font-size: 18px;
     cursor: pointer;
-    box-shadow: 0 6px 18px rgba(70, 64, 184, 0.4);
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.16), 0 10px 24px rgba(139, 92, 246, 0.28);
     opacity: 0;
     visibility: hidden;
     transform: translateY(16px) scale(0.85);
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     z-index: 999;
     display: flex;
     align-items: center;
@@ -425,7 +508,7 @@ footer p {
 
 .back-to-top:hover {
     transform: translateY(-4px) scale(1.06);
-    box-shadow: 0 10px 26px rgba(70, 64, 184, 0.55);
+    box-shadow: 0 6px 0 rgba(216, 52, 95, 0.16), 0 16px 32px rgba(139, 92, 246, 0.38);
 }
 
 .back-to-top:active {
