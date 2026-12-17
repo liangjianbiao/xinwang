@@ -741,18 +741,21 @@ body {
 .view-more {
     display: block;
     text-align: center;
-    color: white;
+    color: #2B3044;
+    background: #FFFFFF;
     text-decoration: none;
-    font-weight: 600;
+    font-weight: 800;
     padding: 15px;
-    border: 2px solid white;
+    border: 2px solid #FFB3C6;
     border-radius: var(--radius-pill);
+    box-shadow: 0 4px 0 rgba(216, 52, 95, 0.14), 0 10px 22px rgba(139, 92, 246, 0.20);
     transition: all var(--dur) ease;
 }
 
 .view-more:hover {
-    background: white;
-    color: var(--primary-deep);
+    background: linear-gradient(135deg, #FFB3C6 0%, #D8C6F2 100%);
+    color: #2B3044;
+    transform: translateY(-2px);
 }
 
 /* 职业规划预览 */
@@ -940,7 +943,7 @@ footer {
 }
 
 .social-links a:hover {
-    color: white;
+    color: #C9305F;
 }
 
 .social-links a:hover i {
@@ -974,8 +977,8 @@ footer {
 .footer-bottom {
     text-align: center;
     padding-top: 20px;
-    border-top: 1px solid rgba(255, 255, 255, 0.16);
-    color: rgba(255, 255, 255, 0.72);
+    border-top: 1px solid rgba(43, 48, 68, 0.14);
+    color: #4A3F63;
 }
 
 /* 页面标题 */
