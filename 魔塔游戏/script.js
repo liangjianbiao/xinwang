@@ -1159,15 +1159,27 @@ function goBack() {
     }
 }
 
-window.addEventListener('resize', () => {
+function resizeCanvas() {
     if (!canvas) return;
     const container = canvas.parentElement;
+    const isMobile = window.innerWidth < 768;
     const maxW = container.clientWidth;
-    const maxH = Math.max(300, window.innerHeight - 200);
-    const size = Math.min(maxW, maxH, 640);
+    // 桌面端限制最大高度避免超出视口；移动端优先撑满宽度
+    const maxH = isMobile ? Infinity : Math.max(300, window.innerHeight - 200);
+    let size = Math.min(maxW, maxH);
+    // 手机上保证每格至少 30px（CSS 像素），容器放不下则允许横向滚动查看
+    if (isMobile) size = Math.max(size, MAP_W * 30);
+    size = Math.max(200, size);
+    // 按 DPR 提升内部分辨率，保证高分屏 / 手机上每格都清晰
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.style.width = size + 'px';
     canvas.style.height = Math.floor(size * MAP_H / MAP_W) + 'px';
-});
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * MAP_H / MAP_W * dpr);
+    if (gameMap) draw();
+}
+
+window.addEventListener('resize', resizeCanvas);
 
 document.addEventListener('DOMContentLoaded', () => {
     initGame();

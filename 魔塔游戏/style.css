@@ -467,8 +467,16 @@ body {
         min-width: 140px;
     }
 
+    .game-area {
+        overflow-x: auto;
+        align-items: flex-start;
+        -webkit-overflow-scrolling: touch;
+    }
+
     #game-canvas {
-        width: 100%;
+        /* JS 内联 width 控制实际大小；解除 max-width 限制，允许每格更大、超出可横滑 */
+        max-width: none;
+        flex-shrink: 0;
         height: auto;
     }
 
@@ -487,19 +495,43 @@ body {
 
 @media (max-width: 500px) {
     body {
-        padding: 5px;
+        padding: 4px;
     }
 
     .game-container {
         border-radius: 16px;
     }
 
-    .sidebar {
-        flex-direction: column;
+    .game-main {
+        padding: 8px;
+        gap: 10px;
     }
 
-    .stats-panel, .keys-panel, .floor-panel, .info-panel {
+    /* 状态面板改紧凑双列，减少纵向占用，让地图更靠上 */
+    .sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .stats-panel, .keys-panel, .floor-panel {
+        flex: 1 1 calc(50% - 4px);
+        min-width: 132px;
+        padding: 10px;
+    }
+
+    .info-panel {
         flex: 1 1 100%;
+        padding: 10px;
+    }
+
+    .stats-panel h3, .keys-panel h3, .floor-panel h3, .info-panel h3 {
+        font-size: 0.92em;
+        margin-bottom: 6px;
+    }
+
+    .stat-row {
+        padding: 4px 0;
     }
 
     .game-header {
