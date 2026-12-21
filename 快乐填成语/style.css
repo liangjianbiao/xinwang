@@ -261,7 +261,7 @@
     margin-bottom: 4px;
 }
 
-/* 成语插图 */
+/* 成语插图 —— 本地卡通场景 */
 .idiom-illustration {
     position: relative;
     height: 148px;
@@ -271,54 +271,63 @@
     background: #f4eee6;
 }
 
-.idiom-illustration img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-}
-
-.illus-loading {
+.scene-art {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #6F6789;
-    background: linear-gradient(100deg, #f6f1ea 30%, #fdf9f3 50%, #f6f1ea 70%);
-    background-size: 220% 100%;
-    animation: illusShimmer 1.2s infinite linear;
+    overflow: hidden;
 }
 
-@keyframes illusShimmer {
-    from { background-position: 160% 0; }
-    to { background-position: -60% 0; }
+.scene-art.theme-field {
+    background: linear-gradient(180deg, #cdeafd 0%, #e9f7ff 52%, #d8f0c8 53%, #b9e39c 100%);
 }
 
-.idiom-illustration img:not([src]) + .illus-loading,
-.idiom-illustration.loaded .illus-loading {
-    display: none;
+.scene-art.theme-house {
+    background: linear-gradient(180deg, #ffe7d3 0%, #fff3e6 55%, #f2dcc2 100%);
 }
 
-.illus-fallback {
+.scene-art.theme-water {
+    background: linear-gradient(180deg, #cfeeff 0%, #e6f6ff 45%, #a8dcf5 46%, #7ec6ea 100%);
+}
+
+.scene-art.theme-well {
+    background: linear-gradient(180deg, #9fb8cf 0%, #c8d9e8 40%, #7f97ae 41%, #5f7488 100%);
+}
+
+.scene-art.theme-tree {
+    background: linear-gradient(180deg, #d9f2d0 0%, #eefbe6 50%, #c6e8ae 100%);
+}
+
+.scene-ground {
     position: absolute;
-    inset: 0;
-    display: none;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 26%;
+    background: rgba(255, 255, 255, 0.28);
+    border-radius: 50% 50% 0 0 / 26% 26% 0 0;
+}
+
+.scene-item {
+    position: absolute;
+    display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.6rem;
-    background: #f7f1e8;
+    width: 2em;
+    height: 2em;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.6) 52%, rgba(255, 255, 255, 0) 72%);
+    filter: drop-shadow(0 4px 6px rgba(90, 70, 110, 0.2));
+    animation: sceneFloat 3.4s ease-in-out infinite;
 }
 
-.idiom-illustration.failed img,
-.idiom-illustration.failed .illus-loading {
-    display: none;
-}
-
-.idiom-illustration.failed .illus-fallback {
-    display: flex;
+@keyframes sceneFloat {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50% { transform: translate(-50%, calc(-50% - 5px)); }
 }
 
 .modal-idiom {

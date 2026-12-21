@@ -138,24 +138,56 @@
         }
     ];
 
-    /* 每个成语对应的卡通插图提示词 */
+    /* 每个成语对应的卡通场景（纯本地绘制，不依赖网络图片） */
     const SCENES = {
-        '守株待兔': 'A farmer leaning on a tree stump in a sunny field, a rabbit running away, ancient Chinese countryside, cute children storybook illustration, warm colors, no text',
-        '掩耳盗铃': 'A man covering his ears while trying to steal a golden bell from a door, ancient Chinese house, humorous cute children storybook illustration, no text',
-        '亡羊补牢': 'A shepherd repairing a wooden sheep pen fence with sheep nearby, ancient Chinese countryside, cute children storybook illustration, warm colors, no text',
-        '刻舟求剑': 'A man on a small wooden boat carving a mark on the boat while a sword falls into the river, ancient China, cute children storybook illustration, no text',
-        '井底之蛙': 'A little green frog sitting at the bottom of a deep stone well looking up at a small circle of sky, cute children storybook illustration, soft light, no text',
-        '自相矛盾': 'An ancient Chinese merchant at a market stall holding a long spear and a shield, confused expression, cute children storybook illustration, warm colors, no text',
-        '画龙点睛': 'A Chinese painter adding the eyes to a painted dragon on a scroll, the dragon seems alive, traditional cute children storybook illustration, no text',
-        '对牛弹琴': 'A scholar playing a guqin zither in front of a puzzled cow in a meadow, ancient China, humorous cute children storybook illustration, no text',
-        '叶公好龙': 'A man in a house full of dragon decorations looking surprised as a friendly real dragon appears outside the window, cute children storybook illustration, no text',
-        '拔苗助长': 'A farmer pulling rice seedlings upward in a green paddy field with a worried face, ancient Chinese countryside, cute children storybook illustration, no text',
-        '守口如瓶': 'A person hugging a sealed pottery bottle and putting a finger to the lips, ancient Chinese clothes, cute children storybook illustration, no text',
-        '一鸣惊人': 'A small bird singing loudly on a branch with golden sound waves, amazed animals watching, cute children storybook illustration, no text',
-        '狐假虎威': 'A clever fox walking proudly in front of a big tiger in a forest while other animals hide, cute children storybook illustration, no text',
-        '滥竽充数': 'A nervous musician pretending to play a flute among a royal orchestra in an ancient Chinese palace, cute children storybook illustration, no text',
-        '望梅止渴': 'Tired ancient Chinese soldiers on a march looking at plum trees on a hill and imagining sour plums, cute children storybook illustration, warm colors, no text',
-        '胸有成竹': 'A confident Chinese painter holding a brush in front of bamboo, bamboo picture already clear in his mind, ink wash cute children storybook illustration, no text'
+        '守株待兔': { theme: 'field', items: [
+            { e: '🌳', x: 16, y: 46, s: 64 }, { e: '🐇', x: 70, y: 62, s: 42 }, { e: '🧑‍🌾', x: 40, y: 52, s: 52 }
+        ]},
+        '掩耳盗铃': { theme: 'house', items: [
+            { e: '🔔', x: 66, y: 40, s: 52 }, { e: '🙉', x: 36, y: 56, s: 58 }, { e: '🚪', x: 80, y: 60, s: 48 }
+        ]},
+        '亡羊补牢': { theme: 'field', items: [
+            { e: '🐑', x: 24, y: 58, s: 46 }, { e: '🚧', x: 60, y: 50, s: 44 }, { e: '🧑‍🌾', x: 80, y: 58, s: 46 }
+        ]},
+        '刻舟求剑': { theme: 'water', items: [
+            { e: '⛵', x: 30, y: 52, s: 58 }, { e: '🗡️', x: 70, y: 70, s: 42 }, { e: '🪵', x: 52, y: 44, s: 30 }
+        ]},
+        '井底之蛙': { theme: 'well', items: [
+            { e: '🐸', x: 42, y: 66, s: 52 }, { e: '🪣', x: 70, y: 44, s: 36 }, { e: '☁️', x: 76, y: 20, s: 34 }
+        ]},
+        '自相矛盾': { theme: 'house', items: [
+            { e: '🛡️', x: 26, y: 56, s: 54 }, { e: '🗡️', x: 52, y: 44, s: 54 }, { e: '🤔', x: 76, y: 62, s: 44 }
+        ]},
+        '画龙点睛': { theme: 'house', items: [
+            { e: '🐉', x: 36, y: 52, s: 62 }, { e: '🖌️', x: 68, y: 44, s: 42 }, { e: '📜', x: 64, y: 72, s: 34 }
+        ]},
+        '对牛弹琴': { theme: 'field', items: [
+            { e: '🐄', x: 70, y: 58, s: 54 }, { e: '🪕', x: 34, y: 54, s: 46 }, { e: '🎵', x: 48, y: 32, s: 28 }
+        ]},
+        '叶公好龙': { theme: 'house', items: [
+            { e: '🏠', x: 26, y: 58, s: 54 }, { e: '🐉', x: 68, y: 44, s: 56 }, { e: '😱', x: 46, y: 70, s: 40 }
+        ]},
+        '拔苗助长': { theme: 'field', items: [
+            { e: '🌱', x: 22, y: 68, s: 44 }, { e: '🌾', x: 46, y: 62, s: 44 }, { e: '😰', x: 74, y: 50, s: 46 }
+        ]},
+        '守口如瓶': { theme: 'house', items: [
+            { e: '🏺', x: 36, y: 58, s: 58 }, { e: '🤫', x: 66, y: 46, s: 50 }, { e: '🔒', x: 82, y: 66, s: 32 }
+        ]},
+        '一鸣惊人': { theme: 'tree', items: [
+            { e: '🐦', x: 34, y: 44, s: 50 }, { e: '🎶', x: 58, y: 32, s: 36 }, { e: '✨', x: 74, y: 58, s: 34 }
+        ]},
+        '狐假虎威': { theme: 'tree', items: [
+            { e: '🦊', x: 30, y: 60, s: 48 }, { e: '🐅', x: 58, y: 46, s: 60 }, { e: '🌲', x: 82, y: 62, s: 44 }
+        ]},
+        '滥竽充数': { theme: 'house', items: [
+            { e: '🎺', x: 30, y: 52, s: 46 }, { e: '🧑‍🤝‍🧑', x: 56, y: 62, s: 46 }, { e: '👑', x: 78, y: 38, s: 38 }
+        ]},
+        '望梅止渴': { theme: 'field', items: [
+            { e: '🌸', x: 26, y: 44, s: 50 }, { e: '💧', x: 50, y: 60, s: 34 }, { e: '😮‍💨', x: 72, y: 54, s: 44 }
+        ]},
+        '胸有成竹': { theme: 'house', items: [
+            { e: '🎋', x: 30, y: 48, s: 60 }, { e: '🖌️', x: 58, y: 56, s: 40 }, { e: '😌', x: 78, y: 62, s: 40 }
+        ]}
     };
 
     const el = {
@@ -171,7 +203,7 @@
         feedback: document.getElementById('feedback'),
         explainModal: document.getElementById('explainModal'),
         illustration: document.getElementById('illustration'),
-        modalImage: document.getElementById('modalImage'),
+        sceneArt: document.getElementById('sceneArt'),
         modalIdiom: document.getElementById('modalIdiom'),
         modalPinyin: document.getElementById('modalPinyin'),
         modalMeaning: document.getElementById('modalMeaning'),
@@ -206,28 +238,33 @@
         return arr;
     }
 
-    function illustrationUrl(prompt) {
-        return 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=' +
-            encodeURIComponent(prompt) + '&image_size=landscape_4_3';
+    /* 用本地绘制的卡通场景替代网络图片，避免加载失败 */
+    function renderScene(word) {
+        const box = el.sceneArt;
+        if (!box) return;
+        box.className = 'scene-art';
+        box.innerHTML = '';
+        const scene = SCENES[word];
+        if (!scene) {
+            box.classList.add('theme-house');
+            box.textContent = '📜';
+            return;
+        }
+        box.classList.add('theme-' + scene.theme);
+        const ground = document.createElement('i');
+        ground.className = 'scene-ground';
+        box.appendChild(ground);
+        scene.items.forEach((it, i) => {
+            const sp = document.createElement('span');
+            sp.className = 'scene-item';
+            sp.textContent = it.e;
+            sp.style.left = it.x + '%';
+            sp.style.top = it.y + '%';
+            sp.style.fontSize = Math.round(it.s * 1.2) + 'px';
+            sp.style.animationDelay = (i * 0.7) + 's';
+            box.appendChild(sp);
+        });
     }
-
-    function preloadIllustration(q) {
-        const prompt = SCENES[q.word];
-        if (!prompt) return;
-        el.illustration.classList.remove('failed', 'loaded');
-        el.modalImage.alt = q.word + '的成语插图';
-        el.modalImage.src = illustrationUrl(prompt);
-    }
-
-    el.modalImage.addEventListener('load', () => {
-        el.illustration.classList.remove('failed');
-        el.illustration.classList.add('loaded');
-    });
-
-    el.modalImage.addEventListener('error', () => {
-        el.illustration.classList.remove('loaded');
-        el.illustration.classList.add('failed');
-    });
 
     function show(node) {
         node.classList.remove('hidden');
@@ -283,7 +320,7 @@
             el.optionGrid.appendChild(btn);
         });
 
-        preloadIllustration(q);
+        renderScene(q.word);
     }
 
     function choose(btn, ch, q) {
