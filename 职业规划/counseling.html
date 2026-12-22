@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 心灵咨询师 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body class="counsel-body theme-soft">
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="career.html" class="active"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页头（咨询场景天空） -->
+    <section class="counsel-header" id="counselHeader">
+        <span class="sky-deco" data-deco="1">☁️</span>
+        <span class="sky-deco" data-deco="2">✨</span>
+        <span class="sky-deco" data-deco="3">🌸</span>
+        <span class="sky-deco" data-deco="4">🫧</span>
+        <h1>🌙 AI 心灵咨询师</h1>
+        <p>轻声说出你的烦恼，我为你挑选话题，陪你聊一聊</p>
+        <div class="amb-bar">
+            <button id="bgmToggle" class="amb-btn" type="button">🎵 音乐</button>
+            <button id="rainToggle" class="amb-btn" type="button">🌧 雨声</button>
+        </div>
+    </section>
+
+    <main class="counsel-main">
+        <div class="container">
+            <!-- 第一步：需求识别 -->
+            <section id="needPanel" class="career-card counsel-card">
+                <div class="card-head">
+                    <h2><i class="fas fa-hand-holding-heart"></i> 此刻，你想聊点什么？</h2>
+                    <span class="card-sub" id="autoTip">正在为你挑选…</span>
+                </div>
+                <div class="kw-bar">
+                    <input type="text" id="kwInput" maxlength="40"
+                           placeholder="说说你的感受或关键词，如：面试、失眠、内耗、迷茫…">
+                    <button type="button" class="btn btn-primary btn-sm" id="kwGo">✨ 寻找话题</button>
+                </div>
+                <div class="kw-quick" id="kwQuick"></div>
+                <div class="topic-grid" id="topicGrid"></div>
+            </section>
+
+            <!-- 第二步：引导对话 -->
+            <section id="chatPanel" class="career-card counsel-card hidden">
+                <div class="card-head chat-head">
+                    <h2><span id="chatEmoji">🌙</span> <span id="chatTitle">心灵对话</span></h2>
+                    <button type="button" class="btn btn-secondary btn-sm" id="chatBack">← 换个话题</button>
+                </div>
+                <div class="chat-log" id="chatLog"></div>
+                <div class="chip-row" id="chipRow"></div>
+                <div class="chat-input-bar">
+                    <input type="text" id="chatInput" maxlength="120" placeholder="写下你想说的…">
+                    <button type="button" class="btn btn-primary btn-sm" id="chatSend">发送</button>
+                </div>
+            </section>
+
+            <!-- 第三步：心灵处方 -->
+            <section id="rxPanel" class="career-card counsel-card hidden">
+                <div class="card-head">
+                    <h2><i class="fas fa-prescription"></i> 你的心灵处方</h2>
+                    <span class="card-sub">保存下来，慢慢照着做</span>
+                </div>
+                <div id="rxBody"></div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary" id="rxSave">保存处方</button>
+                    <button type="button" class="btn btn-secondary" id="rxAgain">再聊一次</button>
+                </div>
+                <p class="rx-disclaimer">💡 本内容全部在本地生成，不会上传任何信息；用于自我关怀与情绪疏导，不能替代专业心理咨询或医疗帮助。如果你持续感到痛苦，请寻求专业支持。</p>
+            </section>
+        </div>
+    </main>
+
+    <!-- 呼吸练习浮球 -->
+    <button type="button" class="breathe-fab" id="breatheFab" title="呼吸练习">🌬️</button>
+
+    <!-- 呼吸练习遮罩 -->
+    <div class="breathe-overlay hidden" id="breatheOverlay">
+        <div class="breathe-box">
+            <h3>🌬️ 跟着圆圈呼吸</h3>
+            <p class="breathe-sub">吸气 4 秒 · 屏息 4 秒 · 呼气 6 秒，做 3 轮</p>
+            <div class="breathe-circle" id="breatheCircle">
+                <div class="breathe-core"></div>
+                <div class="breathe-text" id="breatheText">准备…</div>
+                <div class="breathe-count" id="breatheCount"></div>
+            </div>
+            <button type="button" class="btn btn-secondary" id="breatheSkip">跳过练习</button>
+        </div>
+    </div>
+
+    <!-- 欢迎气泡（自动跳出推荐） -->
+    <div class="counsel-toast hidden" id="counselToast">
+        <div class="toast-emoji" id="toastEmoji">🌙</div>
+        <div class="toast-text" id="toastText"></div>
+        <button type="button" class="btn btn-primary btn-sm" id="toastGo">开始咨询 →</button>
+        <button type="button" class="toast-close" id="toastClose" aria-label="关闭">×</button>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>心灵驿站</h3>
+                    <p>陪伴你探索内心世界的温暖港湾</p>
+                </div>
+                <div class="footer-section">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="../index.html">首页</a></li>
+                        <li><a href="../test.html">心理测试</a></li>
+                        <li><a href="career.html">职业规划</a></li>
+                        <li><a href="../games.html">小游戏</a></li>
+                        <li><a href="../schoolRankingsShJshan/school-rankings.html">名校展示</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 心灵驿站. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../game-audio.js" data-theme="calm" data-button="off"></script>
+    <script src="counseling.js"></script>
+</body>
+</html>
