@@ -1651,6 +1651,46 @@
     padding: 0 2px;
 }
 
+/* ---------- 我的处方（保存列表） ---------- */
+.rx-saved-bar {
+    display: flex;
+    margin-bottom: 12px;
+}
+
+.rx-saved-item {
+    background: #FFFBFD;
+    border: 2px solid #F3E4F5;
+    border-radius: 18px;
+    padding: 16px 14px;
+    margin-bottom: 14px;
+}
+
+.rx-date {
+    font-weight: 800;
+    color: #3B2F63;
+    background: linear-gradient(135deg, #FFE9F3 0%, #E9F5FF 100%);
+    border: 2px solid #FFFFFF;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    font-size: 0.92rem;
+}
+
+.rx-del {
+    width: 100%;
+    border: 2px dashed #F3B9D2;
+    background: #FFF5F9;
+    color: #C9305F;
+    font-weight: 700;
+    font-size: 0.82rem;
+    border-radius: 12px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.rx-del:hover { background: #FFE3EE; transform: translateY(-1px); }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 560px) {
     .kw-bar { flex-direction: column; }

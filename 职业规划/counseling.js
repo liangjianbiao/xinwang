@@ -149,7 +149,7 @@
     /* ---------- DOM ---------- */
     const el = {};
     [
-        'autoTip', 'kwInput', 'kwGo', 'kwQuick', 'topicGrid',
+        'autoTip', 'kwInput', 'kwGo', 'kwQuick', 'topicGrid', 'btnMyRx',
         'needPanel', 'chatPanel', 'chatEmoji', 'chatTitle', 'chatBack', 'chatLog', 'chipRow', 'chatInput', 'chatSend',
         'rxPanel', 'rxBody', 'rxSave', 'rxAgain',
         'breatheFab', 'breatheOverlay', 'breatheCircle', 'breatheText', 'breatheCount', 'breatheSkip',
@@ -164,7 +164,8 @@
         breathingDone: false,
         timers: [],
         ackIdx: 0,
-        chipMode: 'step'   // step | final
+        rxMode: 'fresh',
+        currentSnap: null
     };
 
     /* ---------- 工具 ---------- */
@@ -417,37 +418,75 @@
 
     /* ---------- 呼吸练习 ---------- */
     const PHASES = [
-        { name: '吸气', sec: 4, scale: 1, cls: 'inhale' },
-        { name: '屏住呼吸', sec: 4, scale: 1, cls: 'hold' },
-        { name: '呼气', sec: 6, scale: 0.62, cls: 'exhale' }
+        { name: '吸气', sec: 4, cls: 'inhale' },
+        { name: '屏住呼吸', sec: 4, cls: 'hold' },
+        { name: '呼气', sec: 6, cls: 'exhale' }
     ];
+    const ROUND_SEC = PHASES.reduce((s, p) => s + p.sec, 0);   // 每轮 14 秒
+    const ROUNDS = 3;
     let breathStop = null;
+
+    function safeChime() {
+        try { chime(); } catch (e) { /* 音频异常不阻断练习 */ }
+    }
+
+    /* 按绝对时间推算当前阶段：即使定时器被手机浏览器节流/挂起，
+       恢复后也能立刻纠偏并在到点时自动关闭，不再卡在最后一秒 */
+    function phaseAt(ms) {
+        let remain = ms / 1000;
+        const round = Math.floor(remain / ROUND_SEC) + 1;
+        if (round > ROUNDS) return { done: true };
+        let within = remain % ROUND_SEC;
+        for (const ph of PHASES) {
+            if (within < ph.sec) {
+                return { ph, round, left: Math.ceil(ph.sec - within) };
+            }
+            within -= ph.sec;
+        }
+        return { ph: PHASES[PHASES.length - 1], round: ROUNDS, left: 1 };
+    }
 
     function openBreathing(onDone) {
         el.breatheOverlay.classList.remove('hidden');
         const circle = el.breatheCircle;
-        let phase = 0, left = PHASES[0].sec, round = 1;
+        const startedAt = Date.now();
+        const totalMs = ROUND_SEC * ROUNDS * 1000;
         let alive = true;
+        let lastPhase = null;
+
+        function finish(done, silent) {
+            if (!alive) return;
+            alive = false;
+            clearTimeout(breathStop && breathStop.timer);
+            clearTimeout(safetyTimer);
+            document.removeEventListener('visibilitychange', onVisible);
+            el.breatheOverlay.classList.add('hidden');
+            if (done) state.breathingDone = true;
+            if (onDone && !silent) onDone(done);
+        }
+        breathStop = { end: finish, timer: null };
+
+        // 切后台/锁屏后回到页面：立即按真实时间结算，到点马上关闭
+        function onVisible() {
+            if (!document.hidden && alive && phaseAt(Date.now() - startedAt).done) {
+                finish(true, false);
+            }
+        }
+        document.addEventListener('visibilitychange', onVisible);
+
+        // 兜底定时器：无论 tick 链是否被打断，到点必关
+        const safetyTimer = setTimeout(() => finish(true, false), totalMs + 1500);
 
         function tick() {
             if (!alive) return;
-            const p = PHASES[phase];
-            circle.className = 'breathe-circle ' + p.cls;
-            el.breatheText.textContent = p.name;
-            el.breatheCount.textContent = left + ' 秒 · 第 ' + round + ' / 3 轮';
-            chime();
-            left--;
-            if (left <= 0) {
-                phase = (phase + 1) % PHASES.length;
-                if (phase === 0) {
-                    round++;
-                    if (round > 3) { end(true); return; }
-                }
-                left = PHASES[phase].sec;
-            }
-            breathStop.timer = setTimeout(tick, 1000);
+            const st = phaseAt(Date.now() - startedAt);
+            if (st.done) { finish(true, false); return; }
+            circle.className = 'breathe-circle ' + st.ph.cls;
+            el.breatheText.textContent = st.ph.name;
+            el.breatheCount.textContent = st.left + ' 秒 · 第 ' + st.round + ' / ' + ROUNDS + ' 轮';
+            if (st.ph.name !== lastPhase) { lastPhase = st.ph.name; safeChime(); }
+            breathStop.timer = setTimeout(tick, 300);
         }
-        breathStop = { end: done => { alive = false; clearTimeout(breathStop.timer); el.breatheOverlay.classList.add('hidden'); if (done) state.breathingDone = true; if (onDone) onDone(done); }, timer: null };
         tick();
     }
 
@@ -457,57 +496,152 @@
             if (done) toast('🌬️', '呼吸练习完成，是不是松快了一点？', null);
         });
     });
-    el.breatheSkip.addEventListener('click', () => breathStop && breathStop.end(false));
+    el.breatheSkip.addEventListener('click', () => breathStop && breathStop.end(false, false));
 
     /* ---------- 心灵处方 ---------- */
+    const RX_KEY = 'counseling_prescriptions';
+
+    function loadSavedRx() {
+        try { return JSON.parse(localStorage.getItem(RX_KEY) || '[]'); }
+        catch (e) { return []; }
+    }
+    function persistSaved(list) {
+        localStorage.setItem(RX_KEY, JSON.stringify(list.slice(0, 10)));
+    }
+
+    function rxSnapHtml(snap, idx, savedView) {
+        const head = savedView
+            ? '<div class="rx-date">🗓 ' + esc(snap.savedAt) + ' · ' + esc(snap.title) + '（' + snap.rounds + ' 轮对话）' +
+                (snap.breathingDone ? ' <span class="rx-badge">🌬️ 呼吸练习</span>' : '') + '</div>'
+            : '<div class="rx-topic">' + snap.emoji + ' 本次话题：' + esc(snap.title) + ' · 共 ' + snap.rounds + ' 轮对话' +
+                (snap.breathingDone ? ' <span class="rx-badge">🌬️ 呼吸练习已完成</span>' : '') + '</div>';
+        const actions = snap.actions.map((a, i) =>
+            '<label class="rx-action' + (a.done ? ' done' : '') + '" data-i="' + i + '"' +
+                (savedView ? ' data-snap="' + idx + '"' : '') + '>' +
+                '<input type="checkbox" ' + (a.done ? 'checked' : '') + '><span>' + esc(a.text) + '</span></label>').join('');
+        const del = savedView ? '<button type="button" class="rx-del" data-idx="' + idx + '">🗑 删除这条</button>' : '';
+        return '<div class="rx-saved-item" data-idx="' + idx + '">' + head +
+            '<div class="rx-tags">' + snap.tags.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' +
+            '<div class="rx-block"><h4>✅ 行动清单（点卡片打勾）</h4><div class="rx-actions">' + actions + '</div></div>' +
+            '<div class="rx-block"><h4>💫 今日提醒</h4><p class="rx-quote">「' + esc(snap.quote) + '」</p></div>' +
+            del + '</div>';
+    }
+
+    function renderSavedList(list) {
+        el.rxBody.innerHTML = list.map((s, i) => rxSnapHtml(s, i, true)).join('');
+    }
+
     function showRx() {
         const t = state.topic;
+        const legacy = JSON.parse(localStorage.getItem('counseling_actions_' + t.id) || '[]');
+        state.currentSnap = {
+            id: 'rx' + Date.now(),
+            emoji: t.emoji, title: t.title, quote: t.quote,
+            tags: t.tags.slice(),
+            actions: t.actions.map((text, i) => ({ text: text, done: !!legacy[i] })),
+            breathingDone: state.breathingDone,
+            rounds: state.answers,
+            savedAt: null
+        };
+        state.rxMode = 'fresh';
+
         el.chatPanel.classList.add('hidden');
         el.rxPanel.classList.remove('hidden');
-
-        const savedActions = JSON.parse(localStorage.getItem('counseling_actions_' + t.id) || '[]');
-
-        el.rxBody.innerHTML =
-            '<div class="rx-topic">' + t.emoji + ' 本次话题：' + esc(t.title) + ' · 共 ' + state.answers + ' 轮对话' +
-                (state.breathingDone ? ' <span class="rx-badge">🌬️ 呼吸练习已完成</span>' : '') +
-            '</div>' +
-            '<div class="rx-tags">' + t.tags.map(x => '<span>' + esc(x) + '</span>').join('') + '</div>' +
-            '<div class="rx-block"><h4>✅ 行动清单（点卡片打勾）</h4><div class="rx-actions">' +
-                t.actions.map((a, i) =>
-                    '<label class="rx-action' + (savedActions[i] ? ' done' : '') + '" data-i="' + i + '">' +
-                    '<input type="checkbox" ' + (savedActions[i] ? 'checked' : '') + '>' +
-                    '<span>' + esc(a) + '</span></label>').join('') +
-            '</div></div>' +
-            '<div class="rx-block"><h4>💫 今日提醒</h4><p class="rx-quote">「' + esc(t.quote) + '」</p></div>';
-
-        el.rxBody.querySelectorAll('.rx-action').forEach(label => {
-            label.addEventListener('click', ev => {
-                ev.preventDefault();
-                const cb = label.querySelector('input');
-                const i = Number(label.dataset.i);
-                savedActions[i] = !savedActions[i];
-                cb.checked = savedActions[i];
-                label.classList.toggle('done', savedActions[i]);
-                localStorage.setItem('counseling_actions_' + t.id, JSON.stringify(savedActions));
-                if (window.GameAudio) GameAudio.sfx(savedActions[i] ? 'star' : 'tap');
-            });
-        });
+        el.rxSave.style.display = '';
+        el.rxSave.disabled = false;
+        el.rxSave.textContent = '保存处方';
+        el.rxAgain.textContent = '再聊一次';
+        el.rxBody.innerHTML = rxSnapHtml(state.currentSnap, 0, false);
 
         el.rxPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         chime();
     }
 
+    /* rxBody 上的点击统一走事件委托：fresh 模式改内存快照 + 按话题持久化；
+       saved 模式直接改列表并整体回存 */
+    el.rxBody.addEventListener('click', ev => {
+        const delBtn = ev.target.closest('.rx-del');
+        if (delBtn) {
+            const list = loadSavedRx();
+            list.splice(Number(delBtn.dataset.idx), 1);
+            persistSaved(list);
+            if (window.GameAudio) GameAudio.sfx('tap');
+            if (list.length) renderSavedList(list);
+            else { el.rxAgain.click(); }
+            return;
+        }
+
+        const label = ev.target.closest('.rx-action');
+        if (!label) return;
+        ev.preventDefault();
+        const i = Number(label.dataset.i);
+        const cb = label.querySelector('input');
+        let nowDone;
+
+        if (state.rxMode === 'saved') {
+            const list = loadSavedRx();
+            const idx = Number(label.dataset.snap);
+            if (!list[idx]) return;
+            list[idx].actions[i].done = !list[idx].actions[i].done;
+            nowDone = list[idx].actions[i].done;
+            persistSaved(list);
+        } else {
+            const snap = state.currentSnap;
+            if (!snap) return;
+            snap.actions[i].done = !snap.actions[i].done;
+            nowDone = snap.actions[i].done;
+            localStorage.setItem('counseling_actions_' + state.topic.id,
+                JSON.stringify(snap.actions.map(a => a.done ? 1 : 0)));
+        }
+
+        cb.checked = nowDone;
+        label.classList.toggle('done', nowDone);
+        if (window.GameAudio) GameAudio.sfx(nowDone ? 'star' : 'tap');
+    });
+
     el.rxSave.addEventListener('click', () => {
-        localStorage.setItem('counseling_saved_' + state.topic.id, '1');
-        el.rxSave.textContent = '已保存 ✓';
+        const snap = state.currentSnap;
+        if (!snap || snap.savedAt) return;
+        const d = new Date();
+        const pad = n => String(n).padStart(2, '0');
+        snap.savedAt = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+            ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+        const list = loadSavedRx();
+        list.unshift(snap);
+        persistSaved(list);
         el.rxSave.disabled = true;
+        el.rxSave.textContent = '已保存 ✓';
+        toast('💝', '处方已保存！在话题页点「📜 我的处方」随时回看', null);
         if (window.GameAudio) GameAudio.sfx('win');
     });
 
+    el.btnMyRx.addEventListener('click', () => {
+        const list = loadSavedRx();
+        if (!list.length) {
+            toast('📜', '还没有保存过处方——完成一次咨询后点「保存处方」，就能在这里回看', null);
+            return;
+        }
+        clearTimers();
+        removeTyping();
+        state.rxMode = 'saved';
+        el.needPanel.classList.add('hidden');
+        el.chatPanel.classList.add('hidden');
+        el.rxPanel.classList.remove('hidden');
+        el.rxSave.style.display = 'none';
+        el.rxAgain.textContent = '← 返回话题';
+        renderSavedList(list);
+        el.rxPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        chime();
+    });
+
     el.rxAgain.addEventListener('click', () => {
+        state.rxMode = 'fresh';
+        el.rxSave.style.display = '';
         el.rxSave.disabled = false;
         el.rxSave.textContent = '保存处方';
+        el.rxAgain.textContent = '再聊一次';
         clearTimers();
+        removeTyping();
         el.rxPanel.classList.add('hidden');
         el.chatPanel.classList.add('hidden');
         el.needPanel.classList.remove('hidden');
@@ -588,6 +722,7 @@
     el.chatSend.addEventListener('click', sendChat);
     el.chatInput.addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
     el.chatBack.addEventListener('click', () => {
+        if (breathStop) breathStop.end(false, true);   // 中断流程时静默关闭呼吸遮罩
         clearTimers();
         removeTyping();
         el.chatPanel.classList.add('hidden');
