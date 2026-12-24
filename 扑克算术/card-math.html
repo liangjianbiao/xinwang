@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>扑克算术抢答 - 心灵驿站</title>
+    <link rel="stylesheet" href="../style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?e4b1cad1dc884ec2ee26027d50258d86";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+    </script>
+</head>
+<body class="cardmath-body">
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-heart"></i>
+                <span>心灵驿站</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="../index.html"><i class="fas fa-home"></i> 首页</a></li>
+                <li><a href="../test.html"><i class="fas fa-flask"></i> 心理测试</a></li>
+                <li><a href="../职业规划/career.html"><i class="fas fa-briefcase"></i> 职业规划</a></li>
+                <li><a href="../games.html" class="active"><i class="fas fa-gamepad"></i> 小游戏</a></li>
+                <li><a href="../schoolRankingsShJshan/school-rankings.html"><i class="fas fa-school"></i> 名校展示</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="cm-wrap">
+        <a class="page-back" href="../games.html"><i class="fas fa-arrow-left"></i> 返回小游戏</a>
+
+        <header class="cm-header">
+            <h1>🃏 扑克算术抢答</h1>
+            <p>各出一张牌 · 抢先算出结果 · 赢走两张牌 · 牌多者胜</p>
+        </header>
+
+        <div class="cm-hud">
+            <div class="cm-score mine">
+                <span class="cs-label">🙋 我的牌</span>
+                <b id="myScore">0</b>
+            </div>
+            <div class="cm-round">
+                <span>第 <b id="roundNo">1</b> / <b id="roundTotal">10</b> 轮</span>
+                <span class="cm-timer" id="cmTimer">--</span>
+            </div>
+            <div class="cm-score rival">
+                <span class="cs-label"><span id="rivalLabel">对方</span>的牌</span>
+                <b id="rivalScore">0</b>
+            </div>
+        </div>
+
+        <section class="cm-table" id="cmTable">
+            <div class="cm-side left" id="buzzLeft">
+                <div class="side-name">🙋 我</div>
+                <div class="side-deck">
+                    <span class="deck-stack" id="deckLeft"></span>
+                    <em>剩 <b id="deckLeftCount">10</b> 张</em>
+                </div>
+                <button type="button" class="buzz-btn" id="btnBuzzLeft">抢答 <kbd>A</kbd></button>
+            </div>
+
+            <div class="cm-center">
+                <div class="cm-cards">
+                    <div class="card-slot" id="slotA"></div>
+                    <div class="op-sign" id="opSign">?</div>
+                    <div class="card-slot" id="slotB"></div>
+                </div>
+                <div class="cm-question" id="questionBar">点下方「开始游戏」抽牌</div>
+            </div>
+
+            <div class="cm-side right" id="buzzRight">
+                <div class="side-name"><span id="rivalName">👨 对方</span></div>
+                <div class="side-deck">
+                    <span class="deck-stack" id="deckRight"></span>
+                    <em>剩 <b id="deckRightCount">10</b> 张</em>
+                </div>
+                <button type="button" class="buzz-btn" id="btnBuzzRight">抢答 <kbd>L</kbd></button>
+            </div>
+        </section>
+
+        <div class="cm-choices" id="choiceGrid"></div>
+
+        <div class="cm-actions">
+            <button type="button" class="cm-btn cm-btn-primary" id="btnStart">开始游戏</button>
+            <button type="button" class="cm-btn" id="btnRestart">重新开始</button>
+            <button type="button" class="cm-btn" id="btnSetup">设置</button>
+            <button type="button" class="cm-btn cm-btn-icon" id="btnMute" title="声音开关">🔊</button>
+        </div>
+
+        <p class="cm-tips">键盘：<kbd>A</kbd> 我抢答 · <kbd>L</kbd> 对方抢答 · 抢到后用 <kbd>1</kbd>~<kbd>6</kbd> 或点击选答案</p>
+    </main>
+
+    <!-- 设置弹窗 -->
+    <div class="cm-modal hidden" id="setupModal">
+        <div class="cm-modal-card">
+            <h2>🃏 开局设置</h2>
+
+            <div class="setup-group">
+                <label class="setup-label">对手</label>
+                <div class="seg-row" id="segMode">
+                    <button type="button" class="seg active" data-mode="duo">👫 另一个人</button>
+                    <button type="button" class="seg" data-mode="solo">🤖 电脑陪练</button>
+                </div>
+            </div>
+
+            <div class="setup-group">
+                <label class="setup-label">题型</label>
+                <div class="seg-row" id="segOp">
+                    <button type="button" class="seg active" data-op="sub">➖ 只做减法</button>
+                    <button type="button" class="seg" data-op="mix">➕➖ 加减混合</button>
+                </div>
+            </div>
+
+            <div class="setup-group">
+                <label class="setup-label">牌面范围</label>
+                <div class="seg-row" id="segRange">
+                    <button type="button" class="seg active" data-range="9">入门 1~9</button>
+                    <button type="button" class="seg" data-range="13">标准 1~13（J/Q/K=11/12/13）</button>
+                </div>
+            </div>
+
+            <p class="setup-note">每人 10 张牌，每轮各出一张，抢答正确的人收走这两张牌，最后牌多者获胜。</p>
+            <button type="button" class="cm-btn cm-btn-primary cm-modal-start" id="btnBegin">开始对局 →</button>
+        </div>
+    </div>
+
+    <!-- 结果弹窗 -->
+    <div class="cm-modal hidden" id="overModal">
+        <div class="cm-modal-card">
+            <div class="over-emoji" id="overEmoji">🏆</div>
+            <h2 id="overTitle">你赢了！</h2>
+            <p id="overDesc">最终比分 12 : 8</p>
+            <div class="over-stats" id="overStats"></div>
+            <div class="over-actions">
+                <button type="button" class="cm-btn cm-btn-primary" id="btnAgain">再来一局</button>
+                <button type="button" class="cm-btn" id="btnChange">换个设置</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../nav-mobile.js"></script>
+    <script src="../game-audio.js" data-theme="puzzle" data-button="off"></script>
+    <script src="script.js"></script>
+</body>
+</html>

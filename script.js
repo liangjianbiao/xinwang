@@ -1412,6 +1412,7 @@ function openGame(gameName) {
         '蜘蛛纸牌': '蜘蛛纸牌/index.html',
         '见缝插针': '见缝插针/index.html',
         '快乐填成语': '快乐填成语/index.html',
+        '扑克算术': '扑克算术/card-math.html',
         '平衡小落': '平衡小落/index.html',
         '数字联盟爱消除': '数字联盟爱消除/index.html',
         '多牛百变方块': '多牛百变方块/index.html',
