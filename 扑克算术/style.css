@@ -357,14 +357,18 @@
 
 /* ---------- 答案选项 ---------- */
 .cm-choices {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
     margin: 14px 0 6px;
     min-height: 52px;
 }
 
 .choice-btn {
+    flex: 1 1 0;
+    min-width: 58px;
+    max-width: 108px;
     padding: 13px 4px;
     border-radius: 14px;
     border: 2px solid #C6E0F5;
@@ -532,6 +536,18 @@
     box-shadow: 0 3px 0 rgba(216, 52, 95, 0.2);
 }
 
+.diff-note {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #7A4A9E;
+    background: linear-gradient(135deg, #F6EEFF 0%, #EAF4FF 100%);
+    border: 1px dashed #D3BCF0;
+    border-radius: 11px;
+    padding: 9px 12px;
+    text-align: left;
+    margin: -4px 0 12px;
+}
+
 .setup-note {
     font-size: 0.78rem;
     color: #6F6789;
@@ -630,8 +646,8 @@
     .buzz-btn kbd { display: none; }
     .deck-stack { width: 30px; height: 42px; }
     .side-name { font-size: 0.76rem; }
-    .cm-choices { grid-template-columns: repeat(3, 1fr); gap: 7px; }
-    .choice-btn { font-size: 1.05rem; padding: 12px 4px; }
+    .cm-choices { gap: 7px; }
+    .choice-btn { font-size: 1.05rem; padding: 12px 4px; min-width: 50px; }
     .cm-hud { padding: 10px; border-radius: 16px; }
     .cm-score b { font-size: 1.25rem; }
     .cm-actions { gap: 8px; }

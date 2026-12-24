@@ -5,8 +5,12 @@
     const $ = id => document.getElementById(id);
 
     const CARDS_PER_PLAYER = 10;
-    const BUZZ_MS = 6000;      // 抢答窗口
-    const ANSWER_MS = 6000;    // 抢到后的作答时间
+
+    /* 难度档位：牌面范围 / 抢答与作答时间 / 候选数量 / 电脑反应与正确率 */
+    const DIFFS = {
+        easy: { range: 9, buzzMs: 8000, answerMs: 8000, choices: 4, aiMin: 2600, aiMax: 4400, aiAcc: 0.72 },
+        hard: { range: 13, buzzMs: 4500, answerMs: 5000, choices: 6, aiMin: 900, aiMax: 2200, aiAcc: 0.93 }
+    };
 
     const SUITS = [
         { s: '♠', red: false },
@@ -18,7 +22,14 @@
     const state = {
         mode: 'duo',       // duo | solo
         op: 'sub',         // sub | mix
-        range: 9,          // 9 | 13
+        diff: 'easy',      // easy | hard
+        range: 9,
+        buzzMs: 8000,
+        answerMs: 8000,
+        choiceCount: 4,
+        aiMin: 2600,
+        aiMax: 4400,
+        aiAcc: 0.72,
         phase: 'idle',     // idle | deal | buzz | answer | judge | over
         round: 0,
         totalRounds: CARDS_PER_PLAYER,
@@ -32,6 +43,18 @@
         timers: [],
         stats: { myWin: 0, rivalWin: 0, draw: 0, myRight: 0, myWrong: 0 }
     };
+
+    function applyDiff(key) {
+        const d = DIFFS[key] || DIFFS.easy;
+        state.diff = key;
+        state.range = d.range;
+        state.buzzMs = d.buzzMs;
+        state.answerMs = d.answerMs;
+        state.choiceCount = d.choices;
+        state.aiMin = d.aiMin;
+        state.aiMax = d.aiMax;
+        state.aiAcc = d.aiAcc;
+    }
 
     /* ---------- 工具 ---------- */
     function later(fn, ms) { state.timers.push(setTimeout(fn, ms)); }
@@ -110,6 +133,7 @@
     /* ---------- 开局 ---------- */
     function startGame() {
         clearTimers();
+        applyDiff(state.diff);
         state.phase = 'idle';
         state.round = 0;
         state.myScore = 0;
@@ -196,7 +220,7 @@
         const q = state.q;
         setQuestion('⚡ ' + q.a + ' ' + q.sign + ' ' + q.b + ' 等于几？抢答！', true);
 
-        let left = BUZZ_MS / 1000;
+        let left = state.buzzMs / 1000;
         setTimer(left);
         const tickId = setInterval(() => {
             left -= 0.1;
@@ -207,13 +231,12 @@
         const timeoutId = setTimeout(() => {
             clearInterval(tickId);
             if (state.phase === 'buzz') nobodyBuzzed();
-        }, BUZZ_MS);
+        }, state.buzzMs);
         state.timers.push(timeoutId);
 
         if (state.mode === 'solo') {
             // 电脑抢答：难度越高，反应越快
-            const fast = state.range > 9 ? 1400 : 1900;
-            const delay = fast + rand(1700);
+            const delay = state.aiMin + rand(state.aiMax - state.aiMin);
             const aiId = setTimeout(() => {
                 if (state.phase === 'buzz') buzz('rival');
             }, delay);
@@ -240,7 +263,7 @@
 
         renderChoices();
 
-        let left = ANSWER_MS / 1000;
+        let left = state.answerMs / 1000;
         setTimer(left);
         const tickId = setInterval(() => {
             left -= 0.1;
@@ -251,16 +274,15 @@
         const toId = setTimeout(() => {
             clearInterval(tickId);
             if (state.phase === 'answer') submitAnswer(-1);
-        }, ANSWER_MS);
+        }, state.answerMs);
         state.timers.push(toId);
 
         if (state.buzzer === 'rival') {
             // 电脑作答：有概率算错
-            const accuracy = state.range > 9 ? 0.82 : 0.88;
-            const think = 800 + rand(1100);
+            const think = 700 + rand(1000);
             const id = setTimeout(() => {
                 if (state.phase !== 'answer') return;
-                const right = Math.random() < accuracy;
+                const right = Math.random() < state.aiAcc;
                 submitAnswer(right ? state.q.answer : pickWrongValue());
             }, think);
             state.timers.push(id);
@@ -270,14 +292,14 @@
     function makeChoices(answer) {
         const set = new Set([answer]);
         let guard = 0;
-        while (set.size < 6 && guard++ < 80) {
+        while (set.size < state.choiceCount && guard++ < 80) {
             const delta = 1 + rand(4);
             const cand = Math.random() < 0.5 ? answer - delta : answer + delta;
             if (cand >= 0 && cand <= 26) set.add(cand);
         }
         // 兜底补齐
         let extra = 0;
-        while (set.size < 6 && extra <= 26) { set.add(extra++); }
+        while (set.size < state.choiceCount && extra <= 26) { set.add(extra++); }
         return shuffle([...set]);
     }
 
@@ -449,7 +471,12 @@
     }
     bindSeg('segMode', 'mode', v => { state.mode = v; });
     bindSeg('segOp', 'op', v => { state.op = v; });
-    bindSeg('segRange', 'range', v => { state.range = Number(v); });
+    bindSeg('segDiff', 'diff', v => {
+        applyDiff(v);
+        $('diffNote').textContent = v === 'hard'
+            ? '🔥 困难：牌面 1~13 · 抢答 4.5 秒 · 6 选 1 答案 · 电脑又快又准'
+            : '😊 简单：牌面 1~9 · 抢答 8 秒 · 4 选 1 答案 · 电脑反应慢';
+    });
 
     $('btnBegin').addEventListener('click', () => {
         $('setupModal').classList.add('hidden');
@@ -479,7 +506,7 @@
         }
         if (state.phase === 'answer' && state.buzzer === 'me') {
             const n = Number(k);
-            if (n >= 1 && n <= 6) {
+            if (n >= 1 && n <= state.choiceCount) {
                 ev.preventDefault();
                 const btn = $('choiceGrid').querySelectorAll('.choice-btn')[n - 1];
                 if (btn) submitAnswer(Number(btn.dataset.v));

@@ -100,7 +100,7 @@
             <button type="button" class="cm-btn cm-btn-icon" id="btnMute" title="声音开关">🔊</button>
         </div>
 
-        <p class="cm-tips">键盘：<kbd>A</kbd> 我抢答 · <kbd>L</kbd> 对方抢答 · 抢到后用 <kbd>1</kbd>~<kbd>6</kbd> 或点击选答案</p>
+        <p class="cm-tips">键盘：<kbd>A</kbd> 我抢答 · <kbd>L</kbd> 对方抢答 · 抢到后按数字键或点击选答案</p>
     </main>
 
     <!-- 设置弹窗 -->
@@ -125,12 +125,13 @@
             </div>
 
             <div class="setup-group">
-                <label class="setup-label">牌面范围</label>
-                <div class="seg-row" id="segRange">
-                    <button type="button" class="seg active" data-range="9">入门 1~9</button>
-                    <button type="button" class="seg" data-range="13">标准 1~13（J/Q/K=11/12/13）</button>
+                <label class="setup-label">难度</label>
+                <div class="seg-row" id="segDiff">
+                    <button type="button" class="seg active" data-diff="easy">😊 简单</button>
+                    <button type="button" class="seg" data-diff="hard">🔥 困难</button>
                 </div>
             </div>
+            <p class="diff-note" id="diffNote">😊 简单：牌面 1~9 · 抢答 8 秒 · 4 选 1 答案 · 电脑反应慢</p>
 
             <p class="setup-note">每人 10 张牌，每轮各出一张，抢答正确的人收走这两张牌，最后牌多者获胜。</p>
             <button type="button" class="cm-btn cm-btn-primary cm-modal-start" id="btnBegin">开始对局 →</button>
