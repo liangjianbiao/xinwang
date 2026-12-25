@@ -87,17 +87,13 @@
     transform: scale(0.94);
 }
 
-/* 触屏按钮 */
+/* 触屏按钮：独立放在画布下方，避免遮挡人物 */
 .touch-controls {
     display: none;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 14px;
-    padding: 0 18px;
     justify-content: space-between;
-    align-items: flex-end;
-    pointer-events: none;
+    align-items: center;
+    padding: 10px 4px max(8px, env(safe-area-inset-bottom));
+    touch-action: manipulation;
 }
 
 .touch-side {
@@ -111,19 +107,19 @@
 
 .touch-btn {
     pointer-events: auto;
-    width: 64px;
-    height: 64px;
+    width: 62px;
+    height: 62px;
     border: none;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.82);
+    background: rgba(255, 255, 255, 0.92);
     color: #4a3f78;
     font-size: 1.2rem;
     font-weight: 900;
-    box-shadow: 0 8px 18px rgba(60, 50, 100, 0.22);
-    backdrop-filter: blur(6px);
+    box-shadow: 0 6px 14px rgba(60, 50, 100, 0.22);
     user-select: none;
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
+    touch-action: none;
 }
 
 .touch-btn:active {
@@ -132,18 +128,18 @@
 }
 
 .touch-jump {
-    width: 74px;
-    height: 74px;
+    width: 70px;
+    height: 70px;
     font-size: 1.15rem;
-    background: rgba(255, 220, 120, 0.92);
+    background: rgba(255, 220, 120, 0.96);
     color: #7a4b00;
 }
 
 .touch-skill {
-    width: 60px;
-    height: 60px;
+    width: 58px;
+    height: 58px;
     font-size: 1.35rem;
-    background: rgba(190, 170, 255, 0.92);
+    background: rgba(190, 170, 255, 0.96);
     color: #4a2f9c;
 }
 
@@ -151,6 +147,13 @@
     .touch-controls {
         display: flex;
     }
+}
+
+@media (max-width: 400px) {
+    .touch-side { gap: 8px; }
+    .touch-btn { width: 54px; height: 54px; font-size: 1.05rem; }
+    .touch-jump { width: 60px; height: 60px; font-size: 1.05rem; }
+    .touch-skill { width: 50px; height: 50px; font-size: 1.2rem; }
 }
 
 /* 弹窗 */
