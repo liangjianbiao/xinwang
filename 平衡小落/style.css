@@ -49,6 +49,11 @@
     overflow: hidden;
     box-shadow: 0 20px 44px rgba(35, 30, 70, 0.24);
     background: #ffe7d2;
+    /* 按 480:720 比例限制画布高度，确保整块游玩区落在屏幕内 */
+    width: clamp(240px, calc((100vh - 290px) * 0.6667), 100%);
+    width: clamp(240px, calc((100dvh - 290px) * 0.6667), 100%);
+    max-width: 100%;
+    margin: 0 auto;
 }
 
 #gameCanvas {

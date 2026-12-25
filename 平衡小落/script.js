@@ -12,6 +12,8 @@
     const BASE_Y = 612;
     const MAX_RATIO = 0.98;
     const BEST_KEY = 'balance_drop_best';
+    const SPAWN_Y = 92;        // 移动积木在屏幕上的固定高度
+    const TOP_SCREEN_Y = 214;  // 塔顶在屏幕上的目标高度（超出即整体下移）
 
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
@@ -34,7 +36,9 @@
         current: null,
         score: 0,
         tilt: 0,
-        round: 0
+        round: 0,
+        camY: 0,             // 镜头纵向偏移（世界坐标 -> 屏幕坐标）
+        camTarget: 0
     };
 
     let popups = [];
@@ -73,6 +77,21 @@
         hudBest.textContent = best;
     }
 
+    /* ---------- 镜头 ---------- */
+    function stackTopWorld() {
+        return BASE_Y - game.blocks.length * BLOCK_H;
+    }
+
+    // 下一块将要落到的世界坐标
+    function nextLandWorld() {
+        return BASE_Y - (game.blocks.length + 1) * BLOCK_H;
+    }
+
+    // 塔越高，镜头越往下移，让塔顶始终留在屏幕可视区
+    function updateCameraTarget() {
+        game.camTarget = Math.max(0, TOP_SCREEN_Y - nextLandWorld());
+    }
+
     function showOverlay() {
         overlay.classList.remove('hidden');
     }
@@ -89,6 +108,8 @@
         game.score = 0;
         game.tilt = 0;
         game.round++;
+        game.camY = 0;
+        game.camTarget = 0;
         popups = [];
         updateHud();
         hideOverlay();
@@ -103,7 +124,7 @@
         const speed = Math.min(330, 150 + game.blocks.length * 8);
         game.current = {
             x: rnd(14, W - 14 - BLOCK_W),
-            y: 92,
+            y: SPAWN_Y - game.camY,
             w: BLOCK_W,
             h: BLOCK_H,
             vx: speed,
@@ -111,6 +132,7 @@
             vy: 0,
             targetY: 0
         };
+        updateCameraTarget();
         game.phase = 'moving';
     }
 
@@ -143,6 +165,7 @@
         const perfect = centerDiff <= 6;
         game.blocks.push(b);
         game.score += perfect ? 20 : 10;
+        updateCameraTarget();
 
         popups.push({
             x: b.x + b.w / 2,
@@ -198,8 +221,16 @@
 
     /* ---------- 更新 ---------- */
     function update(dt) {
+        // 镜头平滑跟随塔顶
+        if (Math.abs(game.camTarget - game.camY) > 0.4) {
+            game.camY += (game.camTarget - game.camY) * Math.min(1, dt * 9);
+        } else {
+            game.camY = game.camTarget;
+        }
+
         if (game.phase === 'moving' && game.current) {
             const c = game.current;
+            c.y = SPAWN_Y - game.camY;   // 屏幕上高度固定，不随镜头漂移
             c.x += c.vx * c.dir * dt;
             const min = 12;
             const max = W - 12 - c.w;
@@ -345,7 +376,7 @@
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(c.x + c.w / 2, c.y + c.h);
-        ctx.lineTo(c.x + c.w / 2, BASE_Y);
+        ctx.lineTo(c.x + c.w / 2, stackTopWorld());
         ctx.stroke();
         ctx.restore();
     }
@@ -404,14 +435,21 @@
 
     function draw() {
         drawSky();
+
+        // 世界层：跟随镜头上下移动
+        ctx.save();
+        ctx.translate(0, game.camY);
+
         drawGuide();
         drawBase();
 
         ctx.save();
+        // 高塔会让底座滚出画面，改用塔身中点作为倾斜轴心，避免塔顶甩出屏幕
         const px = base.x + base.w / 2;
-        ctx.translate(px, BASE_Y);
-        ctx.rotate(game.tilt * 0.15);
-        ctx.translate(-px, -BASE_Y);
+        const py = (stackTopWorld() + BASE_Y) / 2;
+        ctx.translate(px, py);
+        ctx.rotate(clamp(game.tilt, -1.2, 1.2) * 0.1);
+        ctx.translate(-px, -py);
         game.blocks.forEach((b, i) => drawBlock(b, i, false));
         if (game.current && (game.phase === 'falling' || game.phase === 'over')) {
             drawBlock(game.current, game.blocks.length, false);
@@ -423,6 +461,9 @@
         }
 
         drawPopups();
+        ctx.restore();
+
+        // 屏幕层：重心条固定在画面底部
         drawBalanceMeter();
     }
 
