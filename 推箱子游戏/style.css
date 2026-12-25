@@ -403,3 +403,26 @@ body {
         font-size: 20px;
     }
 }
+
+/* 返回小游戏入口 */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.back-games-link {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 13px;
+    padding: 8px 14px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .back-games-link {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+}

@@ -314,6 +314,41 @@ body {
     font-size: 13px !important;
 }
 
+/* 返回小游戏入口（首页） */
+.back-games-link {
+    display: inline-block;
+    align-self: flex-start;
+    margin-bottom: -8px;
+    padding: 9px 20px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--berry);
+    text-decoration: none;
+    background: #FFFFFF;
+    border: 3px solid #FFE0EC;
+    border-radius: var(--radius-pill);
+    box-shadow: 0 3px 0 rgba(150, 100, 200, 0.2);
+    transition: all 0.18s ease;
+}
+
+.back-games-link:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 0 rgba(150, 100, 200, 0.22);
+}
+
+.back-games-link:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(150, 100, 200, 0.2);
+}
+
+@media (max-width: 640px) {
+    .back-games-link {
+        font-size: 12px;
+        padding: 8px 16px;
+        margin-bottom: -4px;
+    }
+}
+
 .game-title {
     font-size: 22px;
     font-weight: 800;

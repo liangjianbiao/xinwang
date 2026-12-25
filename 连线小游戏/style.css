@@ -456,3 +456,26 @@ body {
 .back-to-top:active {
     transform: translateY(-1px) scale(1);
 }
+
+/* 返回小游戏入口 */
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.back-games-link {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 0.86rem;
+    padding: 8px 16px;
+    white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+    .back-games-link {
+        font-size: 0.76rem;
+        padding: 6px 12px;
+    }
+}
