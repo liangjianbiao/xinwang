@@ -277,7 +277,8 @@
         }, state.answerMs);
         state.timers.push(toId);
 
-        if (state.buzzer === 'rival') {
+        // 仅电脑陪练模式才自动作答；双人模式由对方自己点击选答
+        if (state.buzzer === 'rival' && state.mode === 'solo') {
             // 电脑作答：有概率算错
             const think = 700 + rand(1000);
             const id = setTimeout(() => {
@@ -504,7 +505,7 @@
             if (k === 'a') { ev.preventDefault(); buzz('me'); return; }
             if (k === 'l') { ev.preventDefault(); if (state.mode !== 'solo') buzz('rival'); return; }
         }
-        if (state.phase === 'answer' && state.buzzer === 'me') {
+        if (state.phase === 'answer' && (state.buzzer === 'me' || state.mode === 'duo')) {
             const n = Number(k);
             if (n >= 1 && n <= state.choiceCount) {
                 ev.preventDefault();
